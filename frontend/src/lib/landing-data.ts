@@ -437,14 +437,15 @@ export type PartnerIndustry =
   | 'Hotel group' | 'Media House' | 'Hotel & Restaurant' | 'Medical & Hospital'
   | 'Restaurant & cafe' | 'Petrol Oil & Gas' | 'Fashion' | 'Real Estate'
   | 'Capital & Finance' | 'Interior & construction' | 'Energy & solar'
-  | 'Law firm' | 'Media Channel';
+  | 'Law firm' | 'Media Channel' | 'Agriculture' | 'Logistics';
 export type Partner = { name?: string; src: string; category?: PartnerCategory; industry?: PartnerIndustry };
 
 export const PARTNERS: Partner[] = [
   { name: 'Jo-crop', src: '/images/partners/webp/jo-corp.png', category: 'partner' },
   { name: 'Nat', src: '/images/partners/webp/nat.webp', category: 'partner' },
   { name: 'Sarni Oils', src: '/images/brands/Sarni.png', category: 'partner', industry: 'Petrol Oil & Gas' },
-  { name: 'UPS Randazzo', src: '/images/brands/ups-randazzo.webp', category: 'partner' },
+  { name: 'Bragone', src: '/images/brands/bragone.png', category: 'partner', industry: 'Agriculture' },
+  { name: 'UPS Randazzo', src: '/images/brands/ups-randazzo.webp', category: 'partner', industry: 'Logistics' },
   { name: 'Dragon Discotheque', src: '/images/brands/dragon-discotheque.webp', category: 'partner' },
   { name: 'Villa Florio', src: '/images/brands/villa-fl.png', category: 'partner', industry: 'Hotel & Restaurant' },
   { name: 'Si Vallé', src: '/images/brands/su-vall.png', category: 'partner' },
