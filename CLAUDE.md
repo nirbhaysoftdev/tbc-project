@@ -1066,3 +1066,59 @@ and a share count, and the email is its only link to anyone.
 - Deploy: migration `20261128140000_aladino_shares`, restart (new Prisma
   models), rebuild + rsync. No nginx change: `/api` is already proxied and the
   pages are part of the static export.
+
+## Stock market (`/stocks`, `/admin/stocks`)
+
+Projects and companies listed as tradable shares. Members buy with
+**profit only**; sales go to a separate stock wallet. Not to be confused with `/aladino-shares`, which is a separate
+public page with no members.
+
+| Piece | File |
+|---|---|
+| Rules | `services/stockMarket.js` (listings, prices), `services/stockTrading.js` (buys, sells, stock wallet) |
+| API | `routes/stocks.js`, mounted at `/api/stocks` (all behind `authenticate` + `requireActive`) |
+| Tables | `stock_listings`, `stock_price_points`, `stock_posts`, `stock_holdings`, `stock_orders`, `stock_buy_requests`, `stock_withdrawals`, `stock_ledger_entries` |
+| Member UI | `app/stocks/page.tsx` (Market / Portfolio / News), `app/stocks/detail/page.tsx` (`?id=`) |
+| Admin UI | `components/stocks/StocksAdmin.tsx` at `/admin/stocks` |
+
+- **Listing is two-step.** Any admin submits (`PENDING`); only a super admin
+  approves (`LISTED`), rejects (with a reason), halts or resumes. A listed stock
+  cannot be edited - its price changes through a valuation update.
+- **Valuation comes from the source, never the client.** The form picks a
+  project or company and the server reads its `valuation`; it is re-read at
+  approval. Share price = valuation / totalShares.
+- **Price moves only through a valuation update**, which requires the whole news
+  post (title, short + full description, tags, feature image) and writes
+  `stock_price_points`, a `VALUATION` post, and the source's own `valuation`
+  in one transaction. Trades never move the price.
+- **`marketShares` is the members' pool.** Available = marketShares minus shares
+  members hold; selling returns them.
+- **A buy is a request; a sell is instant.** `services/stockTrading.js` owns all
+  money movement. A member's buy creates a `stock_buy_requests` row (`PENDING`)
+  and **is never checked against the member's balance and reserves nothing**:
+  it always reaches a super admin, who sees the member's profit in the queue and
+  decides. Approval re-prices at the share price **then**, re-checks supply, and
+  writes the BUY order and holding; the cost is recorded against profit through
+  `stockNetFor` in `walletService`, so `availableProfit` can go negative if the
+  super admin approves a buy the member could not cover.
+- **Sales never return to profit.** A SELL pays the **stock wallet**, whose
+  balance is `SUM(stock_ledger_entries.walletDelta)` (no cached column). A
+  withdrawal from it is a `stock_withdrawals` request: `PENDING` reserves the
+  amount, super admin approval writes a `WITHDRAWAL` ledger row (the debit).
+- **The stock ledger is its own table** (`stock_ledger_entries`: BUY with
+  delta 0, SELL +, WITHDRAWAL -). Nothing stock-related is written to
+  `transactions` any more; the `STOCK_BUY` / `STOCK_SELL` enum values are unused.
+- Member API: `POST /stocks/:id/buy` (request), `/:id/sell`, `GET /stocks/portfolio`
+  (holdings, valuation, stock wallet, pending buys), `GET /stocks/me/requests`,
+  `/me/ledger`, `POST /stocks/me/withdrawals`, `.../cancel`. Super admin:
+  `GET /stocks/admin/requests`, `POST /stocks/admin/{buy-requests,withdrawals}/:id/{approve,reject}`.
+  UI: `components/stocks/StockInvestment.tsx` (member), `StockRequestsAdmin.tsx`
+  (Admin -> Stocks -> Member requests).
+- Trades lock per member then per listing (`pg_advisory_xact_lock`), always in
+  that order. Only role `MEMBER` can trade; admins are read-only.
+- News images are `/uploads/stock-*` and are `MEMBER` kind in `fileAccess`
+  (`stockPost.imageUrl`); render them with `useSignedSrc()`.
+- Deploy: migrations `20261205120000_stock_market` and
+  `20261208100000_stock_requests_and_wallet` (both hand-made), `prisma generate`,
+  **restart**, rebuild + rsync.
+- Tests: `backend/tests/stockMarket.test.js`.

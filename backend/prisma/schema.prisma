@@ -56,6 +56,8 @@ enum TransactionCategory {
   CAPITAL_RETURN
   ADMIN_CREDIT
   ADMIN_DEBIT
+  STOCK_BUY
+  STOCK_SELL
 }
 
 enum WithdrawStatus {
@@ -212,30 +214,30 @@ enum InvestmentStatus {
 // ─── CORE USER ────────────────────────────────────────────────────────────────
 
 model User {
-  receipts      Receipt[]
+  receipts       Receipt[]
   /// The member's customer record in Zoho Books (services/zohoCustomers.js).
   zohoCustomerId String?
   // Per-member switch: false = nothing about this member reaches Zoho Books.
-  zohoEnabled    Boolean  @default(true)
-  id            String       @id @default(uuid())
-  name          String
-  email         String       @unique
-  passwordHash  String?
-  role          Role         @default(MEMBER)
-  profilePhoto  String?
-  status        UserStatus   @default(PENDING)
-  kycStatus     KycStatus    @default(NOT_SUBMITTED)
-  walletEnabled Boolean      @default(false)
-  accountType   AccountType?
-  emailVerified Boolean      @default(false)
+  zohoEnabled    Boolean      @default(true)
+  id             String       @id @default(uuid())
+  name           String
+  email          String       @unique
+  passwordHash   String?
+  role           Role         @default(MEMBER)
+  profilePhoto   String?
+  status         UserStatus   @default(PENDING)
+  kycStatus      KycStatus    @default(NOT_SUBMITTED)
+  walletEnabled  Boolean      @default(false)
+  accountType    AccountType?
+  emailVerified  Boolean      @default(false)
   // Preferred UI language, validated against the allowlist in
   // services/i18n/languages.js before it is ever written. Null means "never
   // chosen", which is what lets browser detection still apply on a new device.
   // Nullable and additive on purpose: no existing row changes meaning.
-  locale        String?
-  googleId      String?      @unique
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
+  locale         String?
+  googleId       String?      @unique
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 
   // Soft delete (super admin). A row with deletedAt set is invisible to every
   // member-facing query and cannot log in; the ledger keeps its references.
@@ -264,6 +266,11 @@ model User {
   eventRegistrations EventRegistration[]
   notifications      Notification[]
   pushSubscriptions  PushSubscription[]
+  stockHoldings      StockHolding[]
+  stockOrders        StockOrder[]
+  stockBuyRequests   StockBuyRequest[]
+  stockWithdrawals   StockWithdrawal[]
+  stockLedger        StockLedgerEntry[]
 
   // Deal Room
   projectsOwned             Project[]                      @relation("ProjectOwner")
@@ -1653,25 +1660,25 @@ enum ReceiptStatus {
 /// not a state that exists; a worker then issues it in Zoho. The PDF is never
 /// stored here: it is fetched from Zoho on request, so there is one copy.
 model Receipt {
-  id             String        @id @default(uuid())
-  investmentId   String        @unique
-  userId         String
-  amount         Float
-  currency       String        @default("EUR")
-  status         ReceiptStatus @default(PENDING)
-  zohoCustomerId String?
-  zohoReceiptId  String?
-  receiptNumber  String?
-  zohoPaymentId  String?
+  id                String        @id @default(uuid())
+  investmentId      String        @unique
+  userId            String
+  amount            Float
+  currency          String        @default("EUR")
+  status            ReceiptStatus @default(PENDING)
+  zohoCustomerId    String?
+  zohoReceiptId     String?
+  receiptNumber     String?
+  zohoPaymentId     String?
   paymentRecordedAt DateTime?
-  attempts       Int           @default(0)
-  runAfter       DateTime      @default(now())
-  lockedAt       DateTime?
-  lastError      String?
-  issuedAt       DateTime?
-  emailedAt      DateTime?
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
+  attempts          Int           @default(0)
+  runAfter          DateTime      @default(now())
+  lockedAt          DateTime?
+  lastError         String?
+  issuedAt          DateTime?
+  emailedAt         DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
 
   investment WalletInvestment @relation(fields: [investmentId], references: [id], onDelete: Cascade)
   user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -1717,4 +1724,227 @@ model AladinoShareBooking {
   @@index([status, createdAt])
   @@index([offering, status])
   @@map("aladino_share_bookings")
+}
+
+// ─── STOCK MARKET ──────────────────────────────────────────────────────────────
+// Projects and companies listed as tradable shares. Members buy and sell with
+// PROFIT only. A buy is a REQUEST a super admin approves; approved buys net out
+// of availableProfit (walletService). Sales pay into a separate stock wallet,
+// and that wallet has its own ledger and its own withdrawal requests. A listing is drafted by an admin and goes live only when a
+// super admin approves it.
+enum StockListingStatus {
+  PENDING
+  LISTED
+  REJECTED
+  HALTED
+}
+
+enum StockPostKind {
+  NEWS
+  EVENT
+  VALUATION
+}
+
+enum StockSide {
+  BUY
+  SELL
+}
+
+model StockListing {
+  id               String             @id @default(uuid())
+  symbol           String             @unique
+  shortName        String
+  shortDescription String
+  sourceType       String // PROJECT | COMPANY
+  projectId        String?            @unique
+  companyId        String?            @unique
+  industry         String
+  mdCeo            String
+  foundedAt        DateTime
+  about            String
+  totalShares      Int
+  marketShares     Int
+  /// Current valuation (EUR) and the price it implies; both move only through
+  /// a valuation update, which also writes a StockPricePoint and a StockPost.
+  valuation        Float
+  sharePrice       Float
+  revenue          Float
+  netProfit        Float
+  status           StockListingStatus @default(PENDING)
+  rejectReason     String?
+  createdById      String
+  approvedById     String?
+  approvedAt       DateTime?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  prices   StockPricePoint[]
+  posts    StockPost[]
+  holdings StockHolding[]
+  orders   StockOrder[]
+  requests StockBuyRequest[]
+
+  @@index([status])
+  @@map("stock_listings")
+}
+
+model StockPricePoint {
+  id        String   @id @default(uuid())
+  listingId String
+  price     Float
+  valuation Float
+  createdAt DateTime @default(now())
+
+  listing StockListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, createdAt])
+  @@map("stock_price_points")
+}
+
+model StockPost {
+  id               String        @id @default(uuid())
+  listingId        String
+  kind             StockPostKind
+  title            String
+  shortDescription String
+  description      String
+  tags             String[]      @default([])
+  imageUrl         String
+  eventDate        DateTime?
+  valuationBefore  Float?
+  valuationAfter   Float?
+  priceBefore      Float?
+  priceAfter       Float?
+  createdById      String
+  createdAt        DateTime      @default(now())
+
+  listing StockListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, createdAt])
+  @@index([createdAt])
+  @@map("stock_posts")
+}
+
+model StockHolding {
+  id        String   @id @default(uuid())
+  userId    String
+  listingId String
+  shares    Int
+  /// Total EUR paid for the shares still held (average cost x shares).
+  costBasis Float
+  updatedAt DateTime @updatedAt
+
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing StockListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, listingId])
+  @@index([listingId])
+  @@map("stock_holdings")
+}
+
+model StockOrder {
+  id        String    @id @default(uuid())
+  userId    String
+  listingId String
+  side      StockSide
+  shares    Int
+  price     Float
+  amount    Float
+  createdAt DateTime  @default(now())
+
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing StockListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([listingId])
+  @@map("stock_orders")
+}
+
+enum StockRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum StockLedgerKind {
+  BUY
+  SELL
+  WITHDRAWAL
+  /// A super admin granted shares directly (no profit is charged).
+  ASSIGN
+  /// A super admin corrected a holding's share count or average price.
+  ADJUST
+}
+
+/// A member's ask to buy shares. Nothing moves until a super admin approves;
+/// while PENDING the quoted amount is reserved against availableProfit.
+model StockBuyRequest {
+  id           String             @id @default(uuid())
+  userId       String
+  listingId    String
+  shares       Int
+  quotedPrice  Float
+  quotedAmount Float
+  note         String?
+  status       StockRequestStatus @default(PENDING)
+  reviewedById String?
+  reviewedAt   DateTime?
+  rejectReason String?
+  /// The BUY order written on approval, at the price in force then.
+  orderId      String?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing StockListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@map("stock_buy_requests")
+}
+
+/// A member's ask to take money out of the stock wallet. PENDING reserves the
+/// amount; the stock ledger is debited only when a super admin approves.
+model StockWithdrawal {
+  id           String             @id @default(uuid())
+  userId       String
+  amount       Float
+  note         String?
+  status       StockRequestStatus @default(PENDING)
+  reviewedById String?
+  reviewedAt   DateTime?
+  rejectReason String?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@map("stock_withdrawals")
+}
+
+/// The stock ledger, separate from `transactions`. walletDelta is the effect on
+/// the STOCK WALLET: SELL +, WITHDRAWAL -, BUY 0 (a buy is funded from profit in
+/// the main wallet, not from here). The stock wallet balance is SUM(walletDelta).
+model StockLedgerEntry {
+  id           String          @id @default(uuid())
+  userId       String
+  kind         StockLedgerKind
+  listingId    String?
+  symbol       String?
+  shares       Int?
+  price        Float?
+  amount       Float
+  walletDelta  Float
+  balanceAfter Float
+  description  String
+  reference    String?
+  createdAt    DateTime        @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("stock_ledger_entries")
 }

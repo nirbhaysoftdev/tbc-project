@@ -25,7 +25,10 @@
     "adminEnquiries": "Richieste",
     "adminBroadcasts": "Comunicazioni email",
     "superAdmin": "Super Admin",
-    "integrations": "Integrazioni"
+    "integrations": "Integrazioni",
+    "stocks": "Mercato azionario",
+    "stocksAdmin": "Gestione azioni",
+    "myStocks": "Le mie azioni"
   },
   "community": {
     "feed": "Feed",

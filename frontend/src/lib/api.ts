@@ -693,3 +693,41 @@ export const pushAPI = {
   subscribe:   (subscription: PushSubscriptionJSON) => api.post('/push/subscribe', { subscription }),
   unsubscribe: (endpoint: string)              => api.post('/push/unsubscribe', { endpoint }),
 };
+
+// ── Stock market ──────────────────────────────
+const multipart = { headers: { 'Content-Type': 'multipart/form-data' } };
+export const stocksAPI = {
+  market:      (params?: Record<string, string>) => api.get('/stocks', { params }),
+  portfolio:   ()                                => api.get('/stocks/portfolio'),
+  news:        (params?: Record<string, string | number>) => api.get('/stocks/news', { params }),
+  detail:      (id: string)                      => api.get(`/stocks/${id}`),
+  chart:       (id: string, range: string)       => api.get(`/stocks/${id}/chart`, { params: { range } }),
+  /** A buy is a request a super admin approves; a sell is instant and pays the stock wallet. */
+  buy:         (id: string, shares: number, note?: string) => api.post(`/stocks/${id}/buy`, { shares, note }),
+  sell:        (id: string, shares: number)      => api.post(`/stocks/${id}/sell`, { shares }),
+  myRequests:  ()                                => api.get('/stocks/me/requests'),
+  ledger:      (page = 1)                        => api.get('/stocks/me/ledger', { params: { page } }),
+  withdraw:    (amount: number, note?: string)   => api.post('/stocks/me/withdrawals', { amount, note }),
+  cancelBuy:   (id: string)                      => api.post(`/stocks/me/buy-requests/${id}/cancel`),
+  cancelWithdrawal: (id: string)                 => api.post(`/stocks/me/withdrawals/${id}/cancel`),
+  // admin
+  sources:     ()                                => api.get('/stocks/admin/sources'),
+  listings:    ()                                => api.get('/stocks/admin/listings'),
+  create:      (data: object)                    => api.post('/stocks/admin/listings', data),
+  update:      (id: string, data: object)        => api.put(`/stocks/admin/listings/${id}`, data),
+  remove:      (id: string)                      => api.delete(`/stocks/admin/listings/${id}`),
+  valuation:   (id: string, data: FormData)      => api.post(`/stocks/admin/listings/${id}/valuation`, data, multipart),
+  addPost:     (id: string, data: FormData)      => api.post(`/stocks/admin/listings/${id}/posts`, data, multipart),
+  decide:      (id: string, action: 'approve' | 'reject' | 'halt' | 'resume', reason?: string) =>
+    api.post(`/stocks/admin/listings/${id}/${action}`, { reason }),
+  // super admin: buy and withdrawal requests
+  requests:    (status = 'PENDING')              => api.get('/stocks/admin/requests', { params: { status } }),
+  /** Super admin: every member with shares held and their valuation. */
+  holders:     (q?: string)                      => api.get('/stocks/admin/holders', { params: q ? { q } : {} }),
+  /** Super admin: one member's holdings, stock wallet, ledger and requests. */
+  memberStocks: (userId: string)                 => api.get(`/stocks/admin/members/${userId}`),
+  assign:      (data: { userId: string; listingId: string; shares: number; price?: number; note?: string }) => api.post('/stocks/admin/assignments', data),
+  editHolding: (id: string, data: { shares: number; avgPrice?: number; note?: string }) => api.put(`/stocks/admin/holdings/${id}`, data),
+  decideRequest: (kind: 'buy-requests' | 'withdrawals', id: string, action: 'approve' | 'reject', reason?: string) =>
+    api.post(`/stocks/admin/${kind}/${id}/${action}`, { reason }),
+};

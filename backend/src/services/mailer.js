@@ -1448,8 +1448,88 @@ async function sendProjectAnnouncementEmail({
   });
 }
 
+// ── New stock listing ──────────────────────────
+// Sent once to every active member when a super admin approves a listing.
+// Share prices carry up to four decimals, so they are not run through eur().
+const sharePriceEur = (n) => `€ ${Number(n || 0).toLocaleString('en-IE', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
+
+function stockListedHtml({ memberName, listing, availableShares, stockUrl }) {
+  const name = escapeHtml(listing.shortName);
+  const symbol = escapeHtml(listing.symbol);
+  const kind = listing.sourceType === 'COMPANY' ? 'company' : 'project';
+  const greeting = memberName
+    ? `Dear ${escapeHtml(String(memberName).split(/\s+/)[0])},`
+    : 'Dear Member,';
+  const pct = listing.marketShares > 0
+    ? Math.round((availableShares / listing.marketShares) * 100)
+    : 0;
+
+  const body = `
+    <div style="font-size:14px;line-height:1.7;color:#e6e8ee;margin-bottom:20px;">
+      We are pleased to announce that <strong>${name}</strong> (${symbol}) is now listed on the
+      TBC Stock Market. Shares are available to request today, at the price shown below.
+    </div>
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom:20px;">
+      ${detailRow('Listed ' + kind, name)}
+      ${detailRow('Symbol', symbol)}
+      ${listing.industry ? detailRow('Industry', escapeHtml(listing.industry)) : ''}
+      ${detailRow('Share price', `<strong style="color:#c8a84b;">${sharePriceEur(listing.sharePrice)}</strong>`)}
+      ${detailRow('Shares available', `<strong>${Number(availableShares).toLocaleString('en-IE')}</strong> of ${Number(listing.marketShares).toLocaleString('en-IE')} (${pct}%)`)}
+    </table>
+    <div style="margin:0 0 24px;padding:14px 18px;border-radius:12px;background:rgba(200,168,75,0.08);border:1px solid rgba(200,168,75,0.25);font-size:14px;line-height:1.7;color:#e6e8ee;">
+      <strong style="color:#c8a84b;">Availability is limited.</strong>
+      The number of shares offered to members is fixed, and once they have been allocated
+      no more can be requested. We recommend reviewing the details soon, so that you do
+      not miss the opportunity.
+    </div>
+    <div style="text-align:center;">
+      ${goldButton(stockUrl, 'View Shares &amp; Buy')}
+    </div>
+    <div style="font-size:12px;line-height:1.6;color:#7a819a;padding-top:20px;">
+      A purchase is submitted as a request and is confirmed by our team, at the share price
+      in effect on the day of approval. The value of shares may rise or fall.
+    </div>`;
+
+  return shell({
+    title: `Now Listed: ${name}`,
+    intro: `${greeting} a new ${kind} has just been listed on the TBC Stock Market.`,
+    bodyHtml: body,
+    footerNote: 'You are receiving this because you are an active member of the Trillion Business Community.',
+  });
+}
+
+function stockListedText({ memberName, listing, availableShares, stockUrl }) {
+  return [
+    memberName ? `Dear ${String(memberName).split(/\s+/)[0]},` : 'Dear Member,',
+    '',
+    `${listing.shortName} (${listing.symbol}) is now listed on the TBC Stock Market.`,
+    '',
+    `Share price: ${sharePriceEur(listing.sharePrice)}`,
+    `Shares available: ${Number(availableShares).toLocaleString('en-IE')} of ${Number(listing.marketShares).toLocaleString('en-IE')}`,
+    '',
+    'Availability is limited. Once the shares offered to members have been allocated, no more can be requested.',
+    '',
+    `View the shares and place a request: ${stockUrl}`,
+    '',
+    'A purchase is submitted as a request and is confirmed by our team. The value of shares may rise or fall.',
+    '',
+    'Trillion Business Community Team',
+  ].join('\n');
+}
+
+/** One member. The caller loops; one address per message keeps emails private. */
+async function sendStockListedEmail({ to, memberName, listing, availableShares, stockUrl }) {
+  return sendMail({
+    to,
+    subject: `Now Listed on the TBC Stock Market – ${listing.shortName} (${listing.symbol})`,
+    html: stockListedHtml({ memberName, listing, availableShares, stockUrl }),
+    text: stockListedText({ memberName, listing, availableShares, stockUrl }),
+  });
+}
+
 module.exports = {
   sendMail,
+  sendStockListedEmail,
   customEmailHtml,
   sendCustomBroadcastEmail,
   sendProjectAnnouncementEmail,

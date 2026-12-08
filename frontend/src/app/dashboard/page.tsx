@@ -4,7 +4,10 @@ import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/lib/auth';
-import { dashboardAPI, formatEur } from '@/lib/api';
+import Link from 'next/link';
+import { dashboardAPI, stocksAPI, formatEur } from '@/lib/api';
+import StockHoldingsTable from '@/components/stocks/StockHoldingsTable';
+import '@/styles/stocks.css';
 import WithdrawModal from '@/components/withdraw/WithdrawModal';
 import ReturnsCard from '@/components/insurance/ReturnsCard';
 
@@ -31,6 +34,7 @@ export default function DashboardPage() {
   const [period,    setPeriod]    = useState('1Y');
   const [loading,   setLoading]   = useState(true);
   const [showWithdraw, setShowWithdraw] = useState(false);
+  const [stocks, setStocks] = useState<any>(null);
 
   // Profit credited per month (last 12), for the bar chart.
   const [monthlyProfit, setMonthlyProfit] = useState<any[] | null>(null);
@@ -41,6 +45,7 @@ export default function DashboardPage() {
     const load = () => {
       dashboardAPI.getSummary().then(r => { setSummary(r.data); setLoading(false); }).catch(() => setLoading(false));
       dashboardAPI.getPortfolio().then(r => setMonthlyProfit(r.data.monthlyProfit || [])).catch(() => {});
+      stocksAPI.portfolio().then(r => setStocks(r.data)).catch(() => {});
     };
     load();
     const id = setInterval(() => { if (document.visibilityState === 'visible') load(); }, 30_000);
@@ -155,6 +160,27 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* Shares held and what they are worth now; the full section is /my-stocks. */}
+      {stocks && (
+        <div style={{ ...PANEL, marginBottom: 20 }}>
+          <div style={{ ...PANEL_HEAD, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <div>
+              <p style={{ fontWeight: 700, fontSize: 14 }}>{t('dashboard:stocks.title', 'Stocks')}</p>
+              <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>{t('dashboard:stocks.note', 'Shares you hold, valued at today\u2019s share price.')}</p>
+            </div>
+            <Link href="/my-stocks" style={{ fontSize: 13 }}>{t('dashboard:stocks.viewAll', 'View all stocks')} →</Link>
+          </div>
+          <div style={{ padding: 20 }}>
+            <div className="sm-kpis" style={{ marginBottom: 14 }}>
+              <div className="sm-kpi"><span>{t('dashboard:stocks.valuation', 'Total valuation')}</span><strong>{formatEur(stocks.summary.value)}</strong></div>
+              <div className="sm-kpi"><span>{t('dashboard:stocks.shares', 'Shares held')}</span><strong>{stocks.summary.shares.toLocaleString()}</strong></div>
+              <div className="sm-kpi"><span>{t('dashboard:stocks.invested', 'Invested')}</span><strong>{formatEur(stocks.summary.invested)}</strong></div>
+            </div>
+            <StockHoldingsTable holdings={stocks.holdings} total={stocks.summary.value} empty={t('dashboard:stocks.empty', 'You do not hold any shares yet.')} />
+          </div>
+        </div>
+      )}
 
       <ReturnsCard />
 

@@ -129,6 +129,7 @@ export default function Sidebar() {
             { key: 'adminOverview',   href: '/admin#overview',   icon: OverviewIcon, badge: 'adminQueue' },
             { key: 'withdrawalRequests', href: '/admin/withdrawals', icon: WithdrawIcon, badge: 'withdrawals' },
             { key: 'adminBroadcasts', href: '/admin/broadcasts', icon: MailIcon },
+            { key: 'stocksAdmin',     href: '/admin/stocks',     icon: StocksIcon },
             { key: 'adminAnalytics',  href: '/admin/analytics',  icon: AnalyticsIcon },
             { key: 'activityLogs',    href: '/admin/logs',       icon: LogsIcon },
             { key: 'superAdmin',      href: '/admin/super',      icon: SuperAdminIcon, superOnly: true, exact: true },
@@ -140,6 +141,7 @@ export default function Sidebar() {
           items: [
             { key: 'projects',  href: '/projects',  icon: ProjectsIcon },
             { key: 'companies', href: '/companies', icon: CompaniesIcon },
+            { key: 'stocks',    href: '/stocks',    icon: StocksIcon },
             { key: 'transactions', href: '/transactions', icon: TxIcon },
           ],
         },
@@ -169,6 +171,8 @@ export default function Sidebar() {
             { key: 'messages',  href: '/community/messages',  icon: MessagesIcon, badge: 'messages' },
             { key: 'projects',  href: '/projects',  icon: ProjectsIcon },
             { key: 'companies', href: '/companies', icon: CompaniesIcon },
+            { key: 'stocks',    href: '/stocks',    icon: StocksIcon },
+            { key: 'myStocks',  href: '/my-stocks', icon: StocksIcon },
             { key: 'news',      href: '/news',      icon: NewsIcon },
           ],
         },
@@ -425,6 +429,14 @@ function CompaniesIcon() {
       <rect x="4" y="8" width="7" height="13" rx="1"/>
       <rect x="13" y="3" width="7" height="18" rx="1"/>
       <path d="M7 12h1M7 16h1M16 7h1M16 11h1M16 15h1" strokeLinecap="round"/>
+    </svg>
+  );
+}
+function StocksIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="3 17 9 11 13 15 21 7"/>
+      <polyline points="15 7 21 7 21 13"/>
     </svg>
   );
 }

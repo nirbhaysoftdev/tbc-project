@@ -73,7 +73,9 @@
       "PROFIT_ADJUSTMENT": "تعدیل سود",
       "CAPITAL_RETURN": "بازگشت سرمایه",
       "ADMIN_CREDIT": "واریز مدیر",
-      "ADMIN_DEBIT": "برداشت مدیر"
+      "ADMIN_DEBIT": "برداشت مدیر",
+      "STOCK_BUY": "خرید سهام",
+      "STOCK_SELL": "فروش سهام"
     },
     "type": { "CREDIT": "واریز", "DEBIT": "برداشت" },
     "receipt": { "view": "مشاهده فاکتور", "preparing": "در حال آماده‌سازی…", "failed": "ناموفق", "retry": "تلاش دوباره", "unavailable": "اکنون امکان باز کردن این فاکتور نیست. لطفاً کمی بعد دوباره تلاش کنید." },

@@ -73,7 +73,9 @@
       "PROFIT_ADJUSTMENT": "Rettifica del profitto",
       "CAPITAL_RETURN": "Restituzione del capitale",
       "ADMIN_CREDIT": "Accredito amministrativo",
-      "ADMIN_DEBIT": "Addebito amministrativo"
+      "ADMIN_DEBIT": "Addebito amministrativo",
+      "STOCK_BUY": "Acquisto azioni",
+      "STOCK_SELL": "Vendita azioni"
     },
     "type": { "CREDIT": "Accredito", "DEBIT": "Addebito" },
     "receipt": { "view": "Vedi fattura", "preparing": "In preparazione…", "failed": "Non riuscita", "retry": "Riprova", "unavailable": "Impossibile aprire la fattura in questo momento. Riprova tra poco." },

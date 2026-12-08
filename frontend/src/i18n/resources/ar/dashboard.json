@@ -73,7 +73,9 @@
       "PROFIT_ADJUSTMENT": "تسوية ربح",
       "CAPITAL_RETURN": "إعادة رأس مال",
       "ADMIN_CREDIT": "إيداع من المسؤول",
-      "ADMIN_DEBIT": "خصم من المسؤول"
+      "ADMIN_DEBIT": "خصم من المسؤول",
+      "STOCK_BUY": "شراء أسهم",
+      "STOCK_SELL": "بيع أسهم"
     },
     "type": { "CREDIT": "إيداع", "DEBIT": "خصم" },
     "receipt": { "view": "عرض الفاتورة", "preparing": "قيد الإعداد…", "failed": "فشل", "retry": "إعادة المحاولة", "unavailable": "تعذّر فتح هذه الفاتورة الآن. يرجى المحاولة بعد قليل." },

@@ -78,7 +78,9 @@
       "PROFIT_ADJUSTMENT": "Profit adjustment",
       "CAPITAL_RETURN": "Capital return",
       "ADMIN_CREDIT": "Admin credit",
-      "ADMIN_DEBIT": "Admin debit"
+      "ADMIN_DEBIT": "Admin debit",
+      "STOCK_BUY": "Stock buy",
+      "STOCK_SELL": "Stock sale"
     },
     "type": {
       "CREDIT": "Credit",

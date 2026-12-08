@@ -20,6 +20,7 @@ import {
 } from '@/components/admin/MemberCharts';
 import MemberCapitalModal from '@/components/admin/MemberCapitalModal';
 import { useHashTab } from '@/lib/useHashTab';
+import MemberStocksPanel from '@/components/stocks/MemberStocksPanel';
 import InvestmentWizard from '@/components/admin/InvestmentWizard';
 import MonthlyFixModal from '@/components/admin/MonthlyFixModal';
 import InsuranceModal from '@/components/admin/InsuranceModal';
@@ -57,7 +58,7 @@ const cardStyle: React.CSSProperties = {
   padding: 20,
 };
 
-const MEMBER_TABS = ['investments', 'projects', 'profit', 'insurance', 'transactions', 'withdrawals', 'requests'] as const;
+const MEMBER_TABS = ['investments', 'projects', 'profit', 'insurance', 'transactions', 'withdrawals', 'requests', 'stocks'] as const;
 
 function Section({
   title, subtitle, children, right,
@@ -569,15 +570,16 @@ function MemberDetailContent() {
           ['transactions',t('admin:memberDetail.tabs.transactions'),transactions.length],
           ['withdrawals', t('admin:memberDetail.tabs.withdrawals'), withdrawRequests.length],
           ['requests',    t('admin:memberDetail.tabs.requests'),    openRequests.length],
-        ] as const).map(([key, label, count]) => (
-          <button key={key} type="button" onClick={() => setTab(key)}
+          ...(isSuper ? [['stocks', 'Stocks', null] as const] : []),
+        ] as readonly (readonly [string, string, number | null])[]).map(([key, label, count]) => (
+          <button key={key} type="button" onClick={() => setTab(key as typeof MEMBER_TABS[number])}
             style={{
               padding:'9px 16px', fontSize:13, cursor:'pointer', background:'none', border:'none', whiteSpace:'nowrap',
               fontWeight: tab === key ? 600 : 500,
               borderBottom: tab === key ? '2px solid var(--accent-blue)' : '2px solid transparent',
               color: tab === key ? 'var(--text-primary)' : 'var(--text-muted)',
             }}>
-            {label} <span style={{ opacity:0.6 }}>({formatNumber(count)})</span>
+            {label}{count !== null && <span style={{ opacity:0.6 }}> ({formatNumber(count)})</span>}
           </button>
         ))}
       </div>
@@ -801,6 +803,8 @@ function MemberDetailContent() {
       </Section>
       </>
       )}
+
+      {tab === 'stocks' && isSuper && id && <MemberStocksPanel userId={id} />}
 
       {tab === 'requests' && (
       <>

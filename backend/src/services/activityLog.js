@@ -120,6 +120,23 @@ const ACTIVITY = {
   API_KEY_UPDATED:            { category: 'SUPER_ADMIN', label: 'API key changed' },
   API_KEY_ROTATED:            { category: 'SUPER_ADMIN', label: 'API key rotated' },
   API_KEY_REVOKED:            { category: 'SUPER_ADMIN', label: 'API key revoked' },
+
+  // ── Stock market ──
+  STOCK_LISTING_SUBMITTED:    { category: 'INVESTMENT', label: 'Stock listing submitted' },
+  STOCK_LISTING_APPROVED:     { category: 'INVESTMENT', label: 'Stock listing approved' },
+  STOCK_LISTING_REJECTED:     { category: 'INVESTMENT', label: 'Stock listing rejected' },
+  STOCK_TRADING_HALTED:       { category: 'INVESTMENT', label: 'Stock trading halted' },
+  STOCK_TRADING_RESUMED:      { category: 'INVESTMENT', label: 'Stock trading resumed' },
+  STOCK_VALUATION_UPDATED:    { category: 'INVESTMENT', label: 'Stock valuation updated' },
+  STOCK_BOUGHT:               { category: 'INVESTMENT', label: 'Shares bought' },
+  STOCK_ASSIGNED:             { category: 'INVESTMENT', label: 'Shares assigned' },
+  STOCK_HOLDING_ADJUSTED:     { category: 'INVESTMENT', label: 'Share holding adjusted' },
+  STOCK_SOLD:                 { category: 'INVESTMENT', label: 'Shares sold' },
+  STOCK_BUY_REQUESTED:        { category: 'INVESTMENT', label: 'Share purchase requested' },
+  STOCK_BUY_REJECTED:         { category: 'INVESTMENT', label: 'Share purchase rejected' },
+  STOCK_WITHDRAWAL_REQUESTED: { category: 'INVESTMENT', label: 'Stock wallet withdrawal requested' },
+  STOCK_WITHDRAWAL_APPROVED:  { category: 'INVESTMENT', label: 'Stock wallet withdrawal approved' },
+  STOCK_WITHDRAWAL_REJECTED:  { category: 'INVESTMENT', label: 'Stock wallet withdrawal rejected' },
 };
 
 const CATEGORIES = ['EMAIL', 'MEMBER', 'INVESTMENT', 'PROJECT', 'PROFIT', 'WITHDRAWAL', 'WALLET', 'SYSTEM', 'SUPER_ADMIN'];

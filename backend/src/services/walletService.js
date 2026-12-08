@@ -6,6 +6,7 @@
 //   project investment (capital)  ─┐
 //   profit records (profit)        ├─> wallet buckets ─> transactions ─> charts
 //   withdrawal reservations        ─┘
+//   approved stock buys ─> come out of profit; sales go to the stock wallet
 //
 // A member's balance is the manual OPENING BALANCE (Wallet.investmentAmount /
 // profitAmount - set by the legacy admin tools, with no project behind it) plus
@@ -33,8 +34,19 @@ const liveCapital = (inv) => Math.max(0, inv.amount - (inv.returnedAmount || 0))
  * Capital and profit derived from the project ledger, ignoring the opening
  * balance. `client` lets callers run this inside an open $transaction.
  */
+/**
+ * EUR of profit a member has committed to stock: approved buys only. A pending
+ * request reserves nothing - it is not checked against the wallet at all, the
+ * super admin decides. Sales do NOT come back here - they pay into the separate
+ * stock wallet (services/stockTrading.js).
+ */
+async function stockNetFor(userIds, client = prisma) {
+  const bought = await client.stockOrder.groupBy({ by: ['userId'], where: { userId: { in: userIds }, side: 'BUY' }, _sum: { amount: true } });
+  return new Map(bought.map((r) => [r.userId, r._sum.amount || 0]));
+}
+
 async function getLedgerTotals(userId, client = prisma) {
-  const [investments, profitRecords] = await Promise.all([
+  const [investments, profitRecords, stockNet] = await Promise.all([
     client.walletInvestment.findMany({
       where: { userId, status: 'ACTIVE' },
       select: { amount: true, returnedAmount: true },
@@ -43,11 +55,13 @@ async function getLedgerTotals(userId, client = prisma) {
       where: { userId },
       select: { amount: true },
     }),
+    stockNetFor([userId], client),
   ]);
 
   return {
     projectCapital: money(investments.reduce((sum, inv) => sum + liveCapital(inv), 0)),
     projectProfit: money(profitRecords.reduce((sum, rec) => sum + rec.amount, 0)),
+    stockNet: money(stockNet.get(userId) || 0),
   };
 }
 
@@ -55,7 +69,7 @@ async function getLedgerTotals(userId, client = prisma) {
  * Combine a wallet's opening balance with its project ledger. The one place
  * the balance formula lives - every read path goes through this.
  */
-function composeBreakdown(wallet, projectCapital, projectProfit) {
+function composeBreakdown(wallet, projectCapital, projectProfit, stockNet = 0) {
   const openingCapital = wallet?.investmentAmount || 0;
   const openingProfit = wallet?.profitAmount || 0;
   const pendingWithdrawal = wallet?.pendingWithdrawal || 0;
@@ -63,7 +77,7 @@ function composeBreakdown(wallet, projectCapital, projectProfit) {
 
   const investedCapital = money(openingCapital + projectCapital);
   const grossProfit = money(openingProfit + projectProfit);
-  const availableProfit = money(grossProfit - withdrawnProfit - pendingWithdrawal);
+  const availableProfit = money(grossProfit - withdrawnProfit - pendingWithdrawal - stockNet);
 
   return {
     openingCapital,
@@ -75,6 +89,7 @@ function composeBreakdown(wallet, projectCapital, projectProfit) {
     availableProfit,
     pendingWithdrawal,
     withdrawnProfit,
+    stockNet: money(stockNet),
     totalBalance: money(investedCapital + availableProfit),
     currency: wallet?.currency || 'EUR',
     frozen: wallet?.frozen || false,
@@ -94,7 +109,7 @@ async function getWalletBreakdown(userId, client = prisma) {
     getLedgerTotals(userId, client),
   ]);
 
-  return composeBreakdown(wallet, ledger.projectCapital, ledger.projectProfit);
+  return composeBreakdown(wallet, ledger.projectCapital, ledger.projectProfit, ledger.stockNet);
 }
 
 /**
@@ -105,7 +120,7 @@ async function getWalletBreakdownsFor(userIds, client = prisma) {
   const ids = [...new Set(userIds.filter(Boolean))];
   if (ids.length === 0) return new Map();
 
-  const [wallets, investments, profitRecords] = await Promise.all([
+  const [wallets, investments, profitRecords, stockNet] = await Promise.all([
     client.wallet.findMany({ where: { userId: { in: ids } } }),
     client.walletInvestment.findMany({
       where: { userId: { in: ids }, status: 'ACTIVE' },
@@ -115,6 +130,7 @@ async function getWalletBreakdownsFor(userIds, client = prisma) {
       where: { userId: { in: ids } },
       select: { userId: true, amount: true },
     }),
+    stockNetFor(ids, client),
   ]);
 
   const walletByUser = new Map(wallets.map((w) => [w.userId, w]));
@@ -129,7 +145,7 @@ async function getWalletBreakdownsFor(userIds, client = prisma) {
 
   return new Map(ids.map((id) => [
     id,
-    composeBreakdown(walletByUser.get(id), capitalByUser.get(id) || 0, profitByUser.get(id) || 0),
+    composeBreakdown(walletByUser.get(id), capitalByUser.get(id) || 0, profitByUser.get(id) || 0, stockNet.get(id) || 0),
   ]));
 }
 
@@ -229,6 +245,7 @@ module.exports = {
   NO_PROJECT,
   scopeKeyFor,
   money,
+  stockNetFor,
   composeBreakdown,
   getLedgerTotals,
   getWalletBreakdown,

@@ -25,7 +25,10 @@
     "adminEnquiries": "Enquiries",
     "adminBroadcasts": "Email Communication",
     "superAdmin": "Super Admin",
-    "integrations": "Integrations"
+    "integrations": "Integrations",
+    "stocks": "Stock Market",
+    "stocksAdmin": "Stock Admin",
+    "myStocks": "My Stocks"
   },
   "community": {
     "feed": "Feed",

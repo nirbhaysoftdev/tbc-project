@@ -44,6 +44,9 @@ export default function ProtectedLayout({
     // covers that module's /new, /detail and /edit pages.
     "/projects",
     "/companies",
+    // The stock market is read-only for an admin (listings are managed in
+    // /admin/stocks, which the "/admin" entry already covers).
+    "/stocks",
   ];
 
   useEffect(() => {

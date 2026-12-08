@@ -51,7 +51,7 @@ function resolveUploadPath(requestPath) {
  *   UNKNOWN  - nothing in the database references it: refuse.
  */
 async function classifyStoredUrl(storedUrl) {
-  const [photoOwner, docOwner, kycDoc, postImage, eventImage, projectImage] = await Promise.all([
+  const [photoOwner, docOwner, kycDoc, postImage, eventImage, projectImage, stockImage] = await Promise.all([
     prisma.user.findFirst({
       where:  { profilePhoto: storedUrl },
       select: { id: true },
@@ -74,6 +74,7 @@ async function classifyStoredUrl(storedUrl) {
     prisma.post.findFirst({    where: { imageUrl: storedUrl }, select: { id: true } }),
     prisma.event.findFirst({   where: { imageUrl: storedUrl }, select: { id: true } }),
     prisma.project.findFirst({ where: { imageUrl: storedUrl }, select: { id: true } }),
+    prisma.stockPost.findFirst({ where: { imageUrl: storedUrl }, select: { id: true } }),
   ]);
 
   // Document wins over photo: if a file is referenced as both, the stricter
@@ -82,7 +83,7 @@ async function classifyStoredUrl(storedUrl) {
   if (kycDoc)   return { kind: 'DOC', ownerId: kycDoc.userId };
 
   // Content imagery: secured, but any member may see it.
-  if (postImage || eventImage || projectImage) return { kind: 'MEMBER' };
+  if (postImage || eventImage || projectImage || stockImage) return { kind: 'MEMBER' };
 
   // The one public exception.
   if (photoOwner) return { kind: 'PUBLIC', ownerId: photoOwner.id };
