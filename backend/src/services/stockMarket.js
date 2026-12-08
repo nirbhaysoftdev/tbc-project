@@ -76,13 +76,15 @@ const lock = (tx, key) => tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext($
 
 async function sourceFor(sourceType, sourceId) {
   if (sourceType === 'PROJECT') {
-    const p = await prisma.project.findUnique({ where: { id: sourceId }, select: { id: true, title: true, category: true, valuation: true, establishedAt: true, description: true } });
+    const p = await prisma.project.findUnique({ where: { id: sourceId }, select: { id: true, title: true, category: true, valuation: true, establishedAt: true, description: true, status: true } });
     if (!p) throw bad('That project does not exist.');
+    if (p.status !== 'ACTIVE') throw bad(`${p.title} is not an active project, so it cannot be listed on the stock market.`);
     return { name: p.title, industry: p.category, valuation: p.valuation, establishedAt: p.establishedAt, field: 'projectId' };
   }
   if (sourceType === 'COMPANY') {
-    const c = await prisma.company.findUnique({ where: { id: sourceId }, select: { id: true, name: true, category: true, valuation: true, establishedAt: true } });
+    const c = await prisma.company.findUnique({ where: { id: sourceId }, select: { id: true, name: true, category: true, valuation: true, establishedAt: true, status: true } });
     if (!c) throw bad('That company does not exist.');
+    if (c.status !== 'ACTIVE') throw bad(`${c.name} is not an active company, so it cannot be listed on the stock market.`);
     return { name: c.name, industry: c.category, valuation: c.valuation, establishedAt: c.establishedAt, field: 'companyId' };
   }
   throw bad('Choose a project or a company to list.');
@@ -301,8 +303,8 @@ async function newsFeed({ listingId, kind, page = 1, limit = 20 }, user) {
 // ── admin ──────────────────────────────────────
 async function adminSources() {
   const [projects, companies, taken] = await Promise.all([
-    prisma.project.findMany({ select: { id: true, title: true, category: true, valuation: true, establishedAt: true }, orderBy: { title: 'asc' } }),
-    prisma.company.findMany({ select: { id: true, name: true, category: true, valuation: true, establishedAt: true }, orderBy: { name: 'asc' } }),
+    prisma.project.findMany({ where: { status: 'ACTIVE' }, select: { id: true, title: true, category: true, valuation: true, establishedAt: true }, orderBy: { title: 'asc' } }),
+    prisma.company.findMany({ where: { status: 'ACTIVE' }, select: { id: true, name: true, category: true, valuation: true, establishedAt: true }, orderBy: { name: 'asc' } }),
     prisma.stockListing.findMany({ select: { projectId: true, companyId: true } }),
   ]);
   const usedP = new Set(taken.map((t) => t.projectId).filter(Boolean));

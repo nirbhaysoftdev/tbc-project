@@ -47,7 +47,7 @@ test.before(async () => {
   users.rich = await mk('rich', 'MEMBER'); users.poor = await mk('poor', 'MEMBER');
   await prisma.wallet.create({ data: { userId: users.rich.id, profitAmount: 1000 } });
   await prisma.wallet.create({ data: { userId: users.poor.id, profitAmount: 5 } });
-  project = await prisma.project.create({ data: { ownerId: users.admin.id, title: `tbcstock-${sfx}`, description: 'd', category: 'REAL_ESTATE', targetAmount: 1, valuation: 10000, fundingDeadline: new Date(Date.now() + 864e5) } });
+  project = await prisma.project.create({ data: { ownerId: users.admin.id, title: `tbcstock-${sfx}`, description: 'd', category: 'REAL_ESTATE', status: 'ACTIVE', targetAmount: 1, valuation: 10000, fundingDeadline: new Date(Date.now() + 864e5) } });
   const app = express(); app.use(express.json()); app.use('/api/stocks', require('../src/routes/stocks'));
   server = http.createServer(app); await new Promise((r) => server.listen(0, '127.0.0.1', r));
   base = `http://127.0.0.1:${server.address().port}`;
@@ -73,6 +73,13 @@ test('listing form: every field is mandatory and the price comes from the source
   assert.equal((await call('POST', '/admin/listings', users.admin, miss)).status, 400);
   assert.equal((await call('POST', '/admin/listings', users.admin, { ...LISTING(), marketShares: 5000 })).status, 400);
   assert.equal((await call('POST', '/admin/listings', users.rich, LISTING())).status, 403);
+
+  // Only an ACTIVE project can be listed, and the dropdown does not offer the others.
+  await prisma.project.update({ where: { id: project.id }, data: { status: 'DRAFT' } });
+  assert.equal((await call('POST', '/admin/listings', users.admin, LISTING())).status, 400);
+  assert.ok(!(await call('GET', '/admin/sources', users.admin)).body.projects.some((p) => p.id === project.id));
+  await prisma.project.update({ where: { id: project.id }, data: { status: 'ACTIVE' } });
+  assert.ok((await call('GET', '/admin/sources', users.admin)).body.projects.some((p) => p.id === project.id));
 
   const r = await call('POST', '/admin/listings', users.admin, { ...LISTING(), valuation: 1 });
   assert.equal(r.status, 200);
