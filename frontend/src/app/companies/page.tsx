@@ -23,6 +23,7 @@ interface Facets {
   owners: { id: string; name: string }[];
   statuses: string[];
   valuation: { min: number; max: number };
+  totalValuation?: number;
 }
 
 const SORTS = [
@@ -175,6 +176,11 @@ function CompaniesPage() {
               <Link href="/companies/new" className="pj-btn pj-btn-primary">+ New company</Link>
             </div>
           )}
+        </div>
+
+        <div className="pj-total">
+          <span className="pj-total-label">Total portfolio valuation</span>
+          <span className="pj-total-value">{formatEur(facets?.totalValuation ?? 0)}</span>
         </div>
 
         {/* ── Search, filters, sort, view ── */}

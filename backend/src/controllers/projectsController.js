@@ -228,7 +228,7 @@ const getFacets = async (req, res) => {
   try {
     const where = isAdmin(req.user.role) ? {} : { status: 'ACTIVE' };
 
-    const [categories, locations, owners, bounds] = await Promise.all([
+    const [categories, locations, owners, bounds, activeRows] = await Promise.all([
       prisma.project.groupBy({ by: ['category'], where, _count: { category: true } }),
       prisma.project.groupBy({ by: ['location'], where, _count: { location: true } }),
       prisma.project.findMany({
@@ -238,6 +238,11 @@ const getFacets = async (req, res) => {
         orderBy: { createdAt: 'desc' },
       }),
       prisma.project.aggregate({ where, _min: { valuation: true }, _max: { valuation: true } }),
+      // The portfolio total counts live projects only, whoever is asking.
+      prisma.project.findMany({
+        where: { status: 'ACTIVE' },
+        select: { valuation: true, targetAmount: true },
+      }),
     ]);
 
     res.json({
@@ -255,6 +260,7 @@ const getFacets = async (req, res) => {
         .sort((a, b) => a.name.localeCompare(b.name)),
       statuses: ['DRAFT', 'ACTIVE', 'FUNDED', 'CLOSED', 'CANCELLED'],
       valuation: { min: bounds._min.valuation || 0, max: bounds._max.valuation || 0 },
+      totalValuation: activeRows.reduce((sum, p) => sum + Number(displayValuation(p)), 0),
     });
   } catch (err) {
     console.error('getFacets error:', err);

@@ -21,6 +21,7 @@ interface Facets {
   locations: { value: string; count: number }[];
   owners: { id: string; name: string }[];
   statuses: string[];
+  totalValuation?: number;
 }
 
 const SORTS = [
@@ -33,10 +34,6 @@ const SORTS = [
 ];
 
 const PAGE_SIZE = 12;
-
-// The portfolio's combined valuation. Individual project valuations are not
-// shown anywhere in the portal; only this total is.
-const TOTAL_VALUATION_EUR = 190_000_000;
 
 const EMPTY_FILTERS = {
   category: '',
@@ -183,7 +180,7 @@ export default function ProjectsPage() {
 
         <div className="pj-total">
           <span className="pj-total-label">Total portfolio valuation</span>
-          <span className="pj-total-value">{formatEur(TOTAL_VALUATION_EUR)}</span>
+          <span className="pj-total-value">{formatEur(facets?.totalValuation ?? 0)}</span>
         </div>
 
         {/* ── Search, filters, sort, view ── */}

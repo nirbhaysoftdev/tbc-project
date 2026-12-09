@@ -18,7 +18,7 @@ import LaunchPanel from '@/components/projects/LaunchPanel';
 import EnquiryModal from '@/components/enquiry/EnquiryModal';
 import { PersonAvatar, Person } from '@/components/projects/MemberSelect';
 import { prettyCategory } from '@/components/projects/ProjectCard';
-import { projectsAPI, mediaSrc } from '@/lib/api';
+import { projectsAPI, mediaSrc, formatEur } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import '@/styles/projects.css';
 import { isAdminRole } from '@/lib/roles';
@@ -186,6 +186,12 @@ function ProjectDetailInner() {
                   {project.location ? ` · ${project.location}` : ''}
                 </span>
               </div>
+            </div>
+            <div style={{ textAlign: 'end' }}>
+              <span className="pj-valuation-label">Valuation</span>
+              <span className="pj-valuation" style={{ fontSize: 22 }}>
+                {formatEur(project.valuationEur ?? project.valuation ?? project.targetAmount)}
+              </span>
             </div>
           </div>
         </div>

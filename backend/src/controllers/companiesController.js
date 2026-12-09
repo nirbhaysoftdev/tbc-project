@@ -305,12 +305,14 @@ const getFacets = async (req, res) => {
   try {
     const where = isAdmin(req.user.role) ? {} : { status: 'ACTIVE' };
 
-    const [categories, rows, bounds] = await Promise.all([
+    const [categories, rows, bounds, active] = await Promise.all([
       prisma.company.groupBy({ by: ['category'], where, _count: { category: true } }),
       // Locations and owners live in array columns, so they are counted here
       // rather than with groupBy, which cannot group by an element.
       prisma.company.findMany({ where, select: { locations: true, owners: true } }),
       prisma.company.aggregate({ where, _min: { valuation: true }, _max: { valuation: true } }),
+      // The portfolio total counts live companies only, whoever is asking.
+      prisma.company.aggregate({ where: { status: 'ACTIVE' }, _sum: { valuation: true } }),
     ]);
 
     const locationCounts = new Map();
@@ -339,6 +341,7 @@ const getFacets = async (req, res) => {
       owners: [...owners.values()].sort((a, b) => a.name.localeCompare(b.name)),
       statuses: STATUSES,
       valuation: { min: bounds._min.valuation || 0, max: bounds._max.valuation || 0 },
+      totalValuation: Number(active._sum.valuation || 0),
     });
   } catch (err) {
     console.error('company getFacets error:', err);

@@ -2300,135 +2300,42 @@
   padding: 48px 0;
 }
 
-/* Stage - perspective container. The floor shadow beneath it is a soft
-   blurred ellipse rather than a real reflection, which reads just as well
-   at a fraction of the cost. */
-.lp-cf {
+/* Logo grid - six to a row, fewer as the screen narrows. */
+.lp-pg {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+}
+.lp-pg-item {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px 76px 0;
-}
-.lp-cf::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 4px;
-  width: 64%;
-  height: 46px;
-  transform: translateX(-50%);
-  background: radial-gradient(ellipse at center, rgba(20,22,30,0.22), transparent 72%);
-  filter: blur(4px);
-  z-index: 0;
-  pointer-events: none;
-}
-.lp-cf-stage {
-  position: relative;
-  width: 100%;
-  max-width: 980px;
-  height: 300px;
-  perspective: 1600px;
-}
-.lp-cf-card {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 300px;
-  height: 190px;
-  border: 1px solid rgba(255,255,255,0.7);
-  border-radius: 18px;
-  background: #fff;
-  padding: 22px 26px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  overflow: hidden;
-  cursor: pointer;
-  isolation: isolate;
-  box-shadow: 0 26px 50px -18px rgba(20,22,30,0.26), 0 6px 16px rgba(20,22,30,0.1);
-  transition: opacity 0.5s ease, box-shadow 0.4s ease;
-}
-.lp-cf-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(135deg, rgba(255,255,255,0.55), rgba(255,255,255,0) 40%);
-  pointer-events: none;
-  z-index: 0;
-}
-.lp-cf-card img {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  flex: 1 1 auto;
+  aspect-ratio: 3 / 2;
   min-width: 0;
-  min-height: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e6e8ec;
+  border-radius: 14px;
+  box-shadow: 0 6px 16px -8px rgba(20,22,30,0.14);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.lp-pg-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 26px -10px rgba(20,22,30,0.22);
+}
+/* Out of flow, so a logo's own pixel size can never stretch its card. */
+.lp-pg-item img {
+  position: absolute;
+  inset: 14% 10%;
+  width: 80%;
+  height: 72%;
   object-fit: contain;
   object-position: center;
 }
-.lp-cf-card.is-on {
-  box-shadow: 0 40px 76px -20px rgba(20,22,30,0.32), 0 10px 22px rgba(20,22,30,0.14);
-}
-.lp-cf-card-industry {
-  position: relative;
-  z-index: 1;
-  flex: 0 0 auto;
-  padding: 3px 10px;
-  border-radius: 100px;
-  border: 1px solid rgba(20,22,30,0.12);
-  background: #000;
-  color: rgba(250, 250, 252, 0.908);
-  font-family: var(--lp-mono);
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.lp-cf-arrow {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid #e6e8ec;
-  background: #fff;
-  color: #4b4f58;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  z-index: 60;
-  box-shadow: 0 10px 24px rgba(20,22,30,0.12);
-  transition: box-shadow 0.3s ease, transform 0.3s ease;
-}
-.lp-cf-arrow:hover { box-shadow: 0 14px 30px rgba(20,22,30,0.18); transform: translateY(-50%) scale(1.06); }
-.lp-cf-arrow-prev { left: 6px; }
-.lp-cf-arrow-next { right: 6px; }
-
-.lp-cf-dots {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin: 26px 0 4px;
-}
-.lp-cf-dot {
-  width: 8px;
-  height: 8px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: #d7dae0;
-  cursor: pointer;
-  transition: background 0.3s ease, width 0.3s ease, height 0.3s ease;
-}
-.lp-cf-dot.is-dash { width: 16px; height: 3px; border-radius: 2px; cursor: default; }
-.lp-cf-dot.is-on { width: 10px; height: 10px; background: #1a1b1f; }
+@media (max-width: 1024px) { .lp-pg { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 720px)  { .lp-pg { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }  }
+@media (max-width: 420px)  { .lp-pg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ── 08 · Inside the community ──────────────────────── */
 
@@ -3110,10 +3017,6 @@
   .lp-strip { grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .lp-strip-label { font-size: 9.5px; }
 
-  .lp-cf { padding: 24px 52px 0; }
-  .lp-cf-stage { height: 190px; }
-  .lp-cf-card { width: 176px; height: 118px; padding: 14px 16px; border-radius: 14px; }
-  .lp-cf-arrow { width: 36px; height: 36px; }
 
   .lp-inside-visual { min-height: 260px; }
   .lp-coin-image { height: 200px; }
@@ -3161,7 +3064,6 @@
   .lp-blob { animation: none; }
   .lp-eyebrow-dot { animation: none; }
   .lp-coin-halo { animation: none; }
-  .lp-cf-card { transition: opacity 0.001ms ease; }
   .lp-progress { display: none; }
 }
 

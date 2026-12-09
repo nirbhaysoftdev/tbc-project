@@ -444,6 +444,7 @@ export const PARTNERS: Partner[] = [
   { name: 'Jo-crop', src: '/images/partners/webp/jo-corp.png', category: 'partner' },
   { name: 'Nat', src: '/images/partners/webp/nat.webp', category: 'partner' },
   { name: 'Sarni Oils', src: '/images/brands/Sarni.png', category: 'partner', industry: 'Petrol Oil & Gas' },
+  { name: 'Imolese FC', src: '/images/brands/imolese-fc.png', category: 'partner' },
   { name: 'Bragone', src: '/images/brands/bragone.png', category: 'partner', industry: 'Agriculture' },
   { name: 'UPS Randazzo', src: '/images/brands/ups-randazzo.webp', category: 'partner', industry: 'Logistics' },
   { name: 'Dragon Discotheque', src: '/images/brands/dragon-discotheque.webp', category: 'partner' },
