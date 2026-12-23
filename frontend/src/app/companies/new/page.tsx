@@ -8,7 +8,7 @@ import CompanyForm from '@/components/companies/CompanyForm';
 import { useAuth } from '@/lib/auth';
 import '@/styles/projects.css';
 import '@/styles/companies.css';
-import { isAdminRole } from '@/lib/roles';
+import { canManageContentRole } from '@/lib/roles';
 
 export default function NewCompanyPage() {
   const router = useRouter();
@@ -17,7 +17,7 @@ export default function NewCompanyPage() {
   // The create and update endpoints are admin-only on the server, so this is
   // about not showing a form that cannot save rather than about access
   // control.
-  if (user && !isAdminRole(user.role)) {
+  if (user && !canManageContentRole(user.role)) {
     return (
       <ProtectedLayout>
         <div className="pj-page">

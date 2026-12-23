@@ -15,7 +15,7 @@ import { useAuth } from '@/lib/auth';
 import '@/styles/projects.css';
 import SearchableSelect from '@/components/ui/SearchableSelect';
 import '@/styles/companies.css';
-import { isAdminRole } from '@/lib/roles';
+import { canManageContentRole } from '@/lib/roles';
 
 interface Facets {
   categories: { value: string; count: number }[];
@@ -50,7 +50,7 @@ const EMPTY_FILTERS = {
 
 function CompaniesPage() {
   const { user } = useAuth();
-  const isAdmin = isAdminRole(user?.role);
+  const isAdmin = canManageContentRole(user?.role);
 
   const [companies, setCompanies] = useState<CompanySummary[]>([]);
   const [facets, setFacets] = useState<Facets | null>(null);

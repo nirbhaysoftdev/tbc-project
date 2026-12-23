@@ -7,7 +7,7 @@ import ProtectedLayout from '@/components/layout/ProtectedLayout';
 import { useAuth } from '@/lib/auth';
 import { profileAPI } from '@/lib/api';
 import LanguageSelector from '@/components/i18n/LanguageSelector';
-import { isAdminRole } from '@/lib/roles';
+import { isAdminRole, isStaffRole, canManageContentRole } from '@/lib/roles';
 
 const API_URL = process.env.NODE_ENV === 'production' 
   ? (process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || '')
@@ -114,12 +114,12 @@ function SettingsContent() {
             <p style={{ fontWeight:700 }}>{user?.name}</p>
             <p className="ltr-embed" style={{ fontSize:12, color:'var(--text-muted)', marginTop:2 }}>{user?.email}</p>
             <p style={{ fontSize:11, color:'var(--accent-blue)', marginTop:4, fontWeight:600 }}>
-              {isAdminRole(user?.role) ? t('common:role.administrator') : t('common:role.member')}
+              {isStaffRole(user?.role) ? t('common:role.staff', 'Staff') : isAdminRole(user?.role) ? t('common:role.administrator') : t('common:role.member')}
             </p>
           </div>
         </div>
 
-        {!isAdminRole(user?.role) && (
+        {!canManageContentRole(user?.role) && (
           <div style={{ marginBottom:28, paddingBottom:20, borderBottom:'1px solid var(--border)' }}>
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:12 }}>
               <p style={{ fontSize:13, fontWeight:700, color:'var(--text-secondary)' }}>

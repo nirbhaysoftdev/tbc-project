@@ -32,7 +32,7 @@ import ReceiptsZohoTab from '@/components/admin/ReceiptsZohoTab';
 import InsuranceTab from '@/components/admin/InsuranceTab';
 import CardsTab from '@/components/admin/CardsTab';
 
-type Role = 'MEMBER' | 'ADMIN' | 'SUPER_ADMIN';
+type Role = 'MEMBER' | 'STAFF' | 'ADMIN' | 'SUPER_ADMIN';
 
 type UserRow = {
   id: string;
@@ -64,7 +64,7 @@ type FullUser = UserRow & {
   kycDocuments: KycDoc[];
 };
 
-const ROLES: Role[] = ['MEMBER', 'ADMIN', 'SUPER_ADMIN'];
+const ROLES: Role[] = ['MEMBER', 'STAFF', 'ADMIN', 'SUPER_ADMIN'];
 const STATUSES = ['ACTIVE', 'PENDING', 'FROZEN', 'REJECTED'] as const;
 const KYC_STATUSES = ['NOT_SUBMITTED', 'PENDING', 'APPROVED', 'REJECTED'] as const;
 
@@ -141,6 +141,8 @@ function SuperAdminContent() {
 
   // Shown once, never recoverable: a directly-set password is not logged.
   const [issuedPassword, setIssuedPassword] = useState('');
+  // The "new admin / staff login" form. Null while closed.
+  const [newLogin, setNewLogin] = useState<{ name: string; email: string; role: 'STAFF' | 'ADMIN'; password: string } | null>(null);
 
   const loadList = useCallback(async () => {
     setLoading(true);
@@ -178,6 +180,25 @@ function SuperAdminContent() {
       setError(err?.response?.data?.error || 'Could not load that account.');
     } finally {
       setDetailLoading(false);
+    }
+  };
+
+  const createLogin = async () => {
+    if (!newLogin) return;
+    setBusy('create'); setNotice(''); setError(''); setIssuedPassword('');
+    try {
+      const res = await superAdminAPI.createUser({
+        name: newLogin.name, email: newLogin.email, role: newLogin.role,
+        ...(newLogin.password ? { password: newLogin.password } : {}),
+      });
+      setNotice(`${res.data.user.name} can now sign in as ${res.data.user.role.toLowerCase()}.`);
+      if (res.data.password) setIssuedPassword(res.data.password);
+      setNewLogin(null);
+      await loadList();
+    } catch (err: any) {
+      setError(err?.response?.data?.error || 'That login could not be created.');
+    } finally {
+      setBusy('');
     }
   };
 
@@ -381,6 +402,37 @@ function SuperAdminContent() {
         {/* ── Accounts ── */}
         <div style={CARD}>
           <span style={LABEL}>Accounts</span>
+          {newLogin ? (
+            <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 12, marginBottom: 12, display: 'grid', gap: 8 }}>
+              <span style={LABEL}>New admin / staff login</span>
+              <input className="form-input" placeholder="Full name" value={newLogin.name}
+                onChange={(e) => setNewLogin({ ...newLogin, name: e.target.value })} />
+              <input className="form-input" type="email" placeholder="Email" value={newLogin.email}
+                onChange={(e) => setNewLogin({ ...newLogin, email: e.target.value })} />
+              <select className="form-input" value={newLogin.role}
+                onChange={(e) => setNewLogin({ ...newLogin, role: e.target.value as 'STAFF' | 'ADMIN' })}>
+                <option value="STAFF">Staff - content only</option>
+                <option value="ADMIN">Admin - full admin panel</option>
+              </select>
+              <input className="form-input" type="text" autoComplete="off" value={newLogin.password}
+                placeholder="Password (blank = generate one)"
+                onChange={(e) => setNewLogin({ ...newLogin, password: e.target.value })} />
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button type="button" className="pj-btn pj-btn-primary" disabled={busy === 'create'} onClick={createLogin}>
+                  Create login
+                </button>
+                <button type="button" className="pj-btn" onClick={() => setNewLogin(null)}>Cancel</button>
+              </div>
+              <p style={{ fontSize: 11, color: 'var(--text-muted)', margin: 0 }}>
+                To give staff access to someone who is already a member, select them below and change their role to STAFF.
+              </p>
+            </div>
+          ) : (
+            <button type="button" className="pj-btn" style={{ marginBottom: 12, width: '100%' }}
+              onClick={() => setNewLogin({ name: '', email: '', role: 'STAFF', password: '' })}>
+              + New admin / staff login
+            </button>
+          )}
           <input className="form-input" placeholder="Search name or email"
             value={search} onChange={(e) => setSearch(e.target.value)}
             style={{ marginBottom: 8 }} />

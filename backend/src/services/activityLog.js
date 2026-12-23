@@ -97,6 +97,8 @@ const ACTIVITY = {
   MEMBER_PURGED:              { category: 'SUPER_ADMIN', label: 'Member permanently purged' },
   MEMBER_PROFILE_EDITED:      { category: 'SUPER_ADMIN', label: 'Member record edited' },
   ROLE_CHANGED:               { category: 'SUPER_ADMIN', label: 'Role changed' },
+  STAFF_ACCOUNT_CREATED:      { category: 'SUPER_ADMIN', label: 'Admin or staff account created' },
+  PARTNER_LOGO_CHANGED:       { category: 'SYSTEM',      label: 'Partner logo changed' },
   EMAIL_CHANGED:              { category: 'SUPER_ADMIN', label: 'Member email changed' },
   PASSWORD_RESET_BY_ADMIN:    { category: 'SUPER_ADMIN', label: 'Password reset by super admin' },
   DOCUMENT_UPLOADED:          { category: 'SUPER_ADMIN', label: 'Identity document uploaded' },
@@ -192,7 +194,7 @@ const SUPER_ADMIN_ALERTS = new Set([
   'API_KEY_CREATED', 'API_KEY_ROTATED', 'API_KEY_REVOKED', 'API_KEY_UPDATED',
   'ENQUIRY_RECIPIENT_CHANGED', 'SIGNUP_NOTIFY_CHANGED', 'PROFIT_REPORT_EMAIL_CHANGED',
   'INSURANCE_UPDATED', 'INSURANCE_DISABLED', 'INSURANCE_ENABLED',
-  'IMPERSONATION_STARTED', 'ROLE_CHANGED', 'PASSWORD_RESET_BY_ADMIN',
+  'IMPERSONATION_STARTED', 'ROLE_CHANGED', 'STAFF_ACCOUNT_CREATED', 'PASSWORD_RESET_BY_ADMIN',
   'TRANSACTION_REVERSED', 'TRANSACTION_EDITED', 'TRANSACTION_UNDONE', 'WALLET_UPDATED', 'MEMBER_PURGED',
 ]);
 const ADMIN_ALERTS = new Set(['EMAIL_FAILED', 'DOCUMENT_UPLOADED']);

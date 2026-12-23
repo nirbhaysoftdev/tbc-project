@@ -210,8 +210,15 @@ export const superAdminAPI = {
   resetPassword: (id: string, body: { mode: 'link' } | { mode: 'set'; password?: string }) =>
     api.post(`/super-admin/users/${id}/reset-password`, body),
 
-  setRole: (id: string, role: 'MEMBER' | 'ADMIN' | 'SUPER_ADMIN') =>
+  setRole: (id: string, role: 'MEMBER' | 'STAFF' | 'ADMIN' | 'SUPER_ADMIN') =>
     api.put(`/super-admin/users/${id}/role`, { role }),
+
+  /**
+   * Creates an ADMIN or STAFF login. Leave `password` out and one is generated
+   * and returned ONCE in the response.
+   */
+  createUser: (body: { name: string; email: string; role: 'STAFF' | 'ADMIN'; password?: string }) =>
+    api.post('/super-admin/users', body),
 
   // Recoverable. The account vanishes from the portal and cannot sign in, but
   // the row survives so the ledger keeps its references.
@@ -730,4 +737,34 @@ export const stocksAPI = {
   editHolding: (id: string, data: { shares: number; avgPrice?: number; note?: string }) => api.put(`/stocks/admin/holdings/${id}`, data),
   decideRequest: (kind: 'buy-requests' | 'withdrawals', id: string, action: 'approve' | 'reject', reason?: string) =>
     api.post(`/stocks/admin/${kind}/${id}/${action}`, { reason }),
+};
+
+// ── Partner logos (landing page #partners) ────
+// Reading is public; every write is STAFF, ADMIN or SUPER_ADMIN.
+export type PartnerLogo = {
+  id: string;
+  name: string | null;
+  /** A frontend path for the original logos, or an `/api/partners/:id/image` path for uploads. */
+  src: string;
+  category: 'brand' | 'partner' | 'service' | null;
+  industry: string | null;
+  sortOrder: number;
+  uploaded: boolean;
+};
+
+/** Where `/api/...` paths from the partners API live: the API's own origin. */
+export const apiOrigin = API_URL.replace(/\/api\/?$/, '');
+
+/** Make a logo `src` usable in an <img>, whichever of the two forms it is. */
+export const partnerSrc = (src: string) => (src.startsWith('/api/') ? `${apiOrigin}${src}` : src);
+
+export const partnersAPI = {
+  list:    () => api.get<{ partners: PartnerLogo[] }>('/partners'),
+  adminList: () => api.get<{ partners: PartnerLogo[] }>('/partners/admin/list'),
+  create:  (form: FormData) =>
+    api.post('/partners', form, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  update:  (id: string, form: FormData) =>
+    api.put(`/partners/${id}`, form, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  reorder: (ids: string[]) => api.put('/partners/reorder', { ids }),
+  remove:  (id: string) => api.delete(`/partners/${id}`),
 };

@@ -7,7 +7,7 @@ import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
 import { SidebarProvider } from "@/lib/sidebar";
 import { AdminAlertsProvider } from "@/lib/adminAlerts";
-import { isAdminRole, isSuperAdminRole } from '@/lib/roles';
+import { isAdminRole, isSuperAdminRole, isStaffRole, canManageContentRole } from '@/lib/roles';
 import ImpersonationBanner from './ImpersonationBanner';
 import InstallPrompt from '@/components/pwa/InstallPrompt';
 import PushPrompt from '@/components/pwa/PushPrompt';
@@ -21,12 +21,18 @@ interface Props {
    * where they belong.
    */
   requireSuperAdmin?: boolean;
+  /**
+   * Gate the page on STAFF, ADMIN or SUPER_ADMIN: the content pages a staff
+   * login may open (Content, Analytics). A member is sent to /dashboard.
+   */
+  requireStaff?: boolean;
 }
 
 export default function ProtectedLayout({
   children,
   requireAdmin = false,
   requireSuperAdmin = false,
+  requireStaff = false,
 }: Props) {
   const { user, loading, hasToken, authError, refresh } = useAuth();
   const router = useRouter();
@@ -47,6 +53,18 @@ export default function ProtectedLayout({
     // The stock market is read-only for an admin (listings are managed in
     // /admin/stocks, which the "/admin" entry already covers).
     "/stocks",
+  ];
+
+  // A staff login sees only the content modules; everything else, the admin
+  // Overview included, bounces to Projects (the API refuses it as well).
+  const STAFF_ALLOWED = [
+    "/projects",
+    "/companies",
+    "/admin/content",
+    "/admin/analytics",
+    "/community",
+    "/news",
+    "/settings",
   ];
 
   useEffect(() => {
@@ -74,6 +92,15 @@ export default function ProtectedLayout({
       return;
     }
 
+    // Staff trying to leave the content modules
+    if (
+      isStaffRole(user.role) &&
+      !STAFF_ALLOWED.some((path) => pathname.startsWith(path))
+    ) {
+      router.replace("/projects");
+      return;
+    }
+
     // Admin trying to access restricted pages
     if (
       isAdminRole(user.role) &&
@@ -85,16 +112,22 @@ export default function ProtectedLayout({
 
     // Member trying to access admin pages
     if (requireAdmin && !isAdminRole(user.role)) {
+      router.replace(isStaffRole(user.role) ? "/projects" : "/dashboard");
+      return;
+    }
+
+    // Member trying to access a content page
+    if (requireStaff && !canManageContentRole(user.role)) {
       router.replace("/dashboard");
       return;
     }
 
     // Admin trying to access a super-admin page.
     if (requireSuperAdmin && !isSuperAdminRole(user.role)) {
-      router.replace(isAdminRole(user.role) ? "/admin" : "/dashboard");
+      router.replace(isAdminRole(user.role) ? "/admin" : isStaffRole(user.role) ? "/projects" : "/dashboard");
       return;
     }
-  }, [user, loading, hasToken, pathname, requireAdmin, requireSuperAdmin, router]);
+  }, [user, loading, hasToken, pathname, requireAdmin, requireSuperAdmin, requireStaff, router]);
 
   // Loading state
   if (loading) {
@@ -139,6 +172,7 @@ export default function ProtectedLayout({
   if (user.status === "PENDING" && !isAdminRole(user.role)) return null;
   if (requireAdmin && !isAdminRole(user.role)) return null;
   if (requireSuperAdmin && !isSuperAdminRole(user.role)) return null;
+  if (requireStaff && !canManageContentRole(user.role)) return null;
 
   return (
     <SidebarProvider>

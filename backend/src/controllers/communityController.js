@@ -3,7 +3,7 @@ const notifier = require('../services/notifier');
 const prisma = require('../utils/prismaClient');
 const i18n = require('../services/i18n/translationService');
 const { memberCardSelect, memberProfileSelect } = require('../services/memberVisibility');
-const { isAdmin, LIVE_USER } = require('../utils/roles');
+const { isAdmin, canManageContent, LIVE_USER } = require('../utils/roles');
 
 // ── Get feed posts ────────────────────────────
 const getFeed = async (req, res) => {
@@ -92,7 +92,7 @@ const deletePost = async (req, res) => {
   try {
     const post = await prisma.post.findUnique({ where: { id: req.params.id } });
     if (!post) return res.status(404).json({ error: 'Post not found' });
-    if (post.authorId !== req.user.id && !isAdmin(req.user.role)) {
+    if (post.authorId !== req.user.id && !canManageContent(req.user.role)) {
       return res.status(403).json({ error: 'Not authorized' });
     }
     await prisma.post.delete({ where: { id: req.params.id } });

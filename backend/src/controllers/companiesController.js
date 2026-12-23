@@ -18,7 +18,7 @@ const mediaCtrl = require('./companyMediaController');
 const { sanitizeRichText, richTextToPlain } = require('../services/richText');
 const { normalizePeople } = require('../services/projectPeople');
 const { stripPrivateContact, stripPrivateContactMany } = require('../services/contactPrivacy');
-const { isAdmin } = require('../utils/roles');
+const { canManageContent: isAdmin } = require('../utils/roles');
 
 const STATUSES = ['DRAFT', 'ACTIVE', 'INACTIVE', 'ARCHIVED'];
 

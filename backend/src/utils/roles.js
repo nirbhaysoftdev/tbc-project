@@ -18,6 +18,14 @@ const isAdmin = (role) => role === 'ADMIN' || role === 'SUPER_ADMIN';
 /** True only for SUPER_ADMIN. */
 const isSuperAdmin = (role) => role === 'SUPER_ADMIN';
 
+/**
+ * True for STAFF, ADMIN and SUPER_ADMIN: everyone who may work on portal
+ * content (projects, companies, content, analytics, community, events, news).
+ * STAFF is deliberately NOT an admin - `isAdmin('STAFF')` is false, so a staff
+ * account reaches no member, wallet, KYC, withdrawal or settings data.
+ */
+const canManageContent = (role) => role === 'STAFF' || isAdmin(role);
+
 /** Every role that passes `isAdmin`, for use in a Prisma `role: { in: [...] }`. */
 const ADMIN_ROLES = ['ADMIN', 'SUPER_ADMIN'];
 
@@ -28,4 +36,7 @@ const ADMIN_ROLES = ['ADMIN', 'SUPER_ADMIN'];
  */
 const LIVE_USER = { deletedAt: null };
 
-module.exports = { isAdmin, isSuperAdmin, ADMIN_ROLES, LIVE_USER };
+/** Every role that passes `canManageContent`. */
+const CONTENT_ROLES = ['STAFF', 'ADMIN', 'SUPER_ADMIN'];
+
+module.exports = { isAdmin, isSuperAdmin, canManageContent, ADMIN_ROLES, CONTENT_ROLES, LIVE_USER };

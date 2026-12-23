@@ -12,7 +12,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import ProtectedLayout from '@/components/layout/ProtectedLayout';
 import { newsAPI } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { isAdminRole } from '@/lib/roles';
+import { canManageContentRole } from '@/lib/roles';
 import { timeAgo } from '@/lib/timeAgo';
 import '@/styles/projects.css';
 import '@/styles/news.css';
@@ -33,7 +33,7 @@ const PAGE_SIZE = 18;
 
 export default function NewsPage() {
   const { user } = useAuth();
-  const isAdmin = isAdminRole(user?.role);
+  const isAdmin = canManageContentRole(user?.role);
 
   const [items, setItems] = useState<NewsItem[]>([]);
   const [sources, setSources] = useState<Source[]>([]);

@@ -5,7 +5,7 @@ const crypto  = require('crypto');
 const multer  = require('multer');
 const { MAX_ANY } = require('../services/uploadLimits');
 const router  = express.Router();
-const { authenticate, requireAdmin, requireSuperAdmin, requireActive } = require('../middleware/auth');
+const { authenticate, requireStaff, requireSuperAdmin, requireActive } = require('../middleware/auth');
 const ctrl = require('../controllers/projectsController');
 const requestCtrl = require('../controllers/investmentRequestController');
 const mediaCtrl = require('../controllers/projectMediaController');
@@ -43,26 +43,26 @@ const mediaUpload = multer({
 });
 
 router.get('/:id/media',                      mediaCtrl.listMedia);
-router.post('/:id/media',    requireAdmin,    mediaUpload.array('files', 20), mediaCtrl.uploadMedia);
-router.delete('/:id/media/:docId', requireAdmin, mediaCtrl.deleteMedia);
+router.post('/:id/media',    requireStaff,    mediaUpload.array('files', 20), mediaCtrl.uploadMedia);
+router.delete('/:id/media/:docId', requireStaff, mediaCtrl.deleteMedia);
 
 router.get('/my-investments',              ctrl.getMyInvestments);
 router.get('/my-investment-requests',      requestCtrl.getMyRequests);
 // Both of these must stay above '/:id', or Express matches "facets" and
 // "people" as project ids.
 router.get('/facets',                      ctrl.getFacets);
-router.get('/people/search', requireAdmin, ctrl.searchPeople);
+router.get('/people/search', requireStaff, ctrl.searchPeople);
 router.get('/',                            ctrl.getProjects);
 router.get('/:id',                         ctrl.getProject);
-router.post('/',        requireAdmin,      ctrl.createProject);
-router.put('/:id',      requireAdmin,      ctrl.updateProject);
+router.post('/',        requireStaff,      ctrl.createProject);
+router.put('/:id',      requireStaff,      ctrl.updateProject);
 // Irreversible, and the Investment / Transaction / milestone foreign keys are
 // Restrict — see superAdminController.forceDeleteProject for the forced path.
 router.delete('/:id',   requireSuperAdmin, ctrl.deleteProject);
 // "Invest Now" raises a request - it never moves money on its own.
 router.post('/:id/invest',                 ctrl.invest);
 router.put('/investment-requests/:id/cancel', requestCtrl.cancelRequest);
-router.post('/:id/milestones', requireAdmin, ctrl.addMilestone);
+router.post('/:id/milestones', requireStaff, ctrl.addMilestone);
 
 // ── Project lifecycle: launch & announcements ─
 // All admin-only on the server. The lifecycle panel hides the buttons a
@@ -71,24 +71,24 @@ router.post('/:id/milestones', requireAdmin, ctrl.addMilestone);
 //
 // Declared after '/:id' because each one has its own suffix, so none of them
 // can be swallowed by the bare id route.
-router.get('/:id/announcements',  requireAdmin, lifecycleCtrl.getHistory);
+router.get('/:id/announcements',  requireStaff, lifecycleCtrl.getHistory);
 // The recipient picker's list: every member this project's announcement could
 // reach. Admin only - it carries names and email addresses, which no
 // member-facing payload is allowed to include.
-router.get('/:id/announcements/audience', requireAdmin, lifecycleCtrl.getAudience);
+router.get('/:id/announcements/audience', requireStaff, lifecycleCtrl.getAudience);
 // Launching is a one-time, irreversible, community-wide act: it has its own
 // endpoint rather than being a status change through PUT /:id, so an ordinary
 // edit can never trigger it (§4).
-router.post('/:id/launch',        requireAdmin, lifecycleCtrl.launchProject);
+router.post('/:id/launch',        requireStaff, lifecycleCtrl.launchProject);
 // The review workflow for projects that were already published when this
 // module arrived (§8). Sends nothing.
-router.post('/:id/launch-classify', requireAdmin, lifecycleCtrl.classifyLaunch);
+router.post('/:id/launch-classify', requireStaff, lifecycleCtrl.classifyLaunch);
 // The ONE way to communicate about a project after it has launched. There is
 // deliberately no plain "re-announce" endpoint: an announcement has to have
 // something to say, so the summary is required.
-router.post('/:id/announcements/major-update', requireAdmin, lifecycleCtrl.majorUpdate);
+router.post('/:id/announcements/major-update', requireStaff, lifecycleCtrl.majorUpdate);
 // Separate from both editing and announcing, and confirmed on its own (§7).
-router.post('/:id/promo-restart', requireAdmin, lifecycleCtrl.restartPromo);
-router.post('/:id/announcements/:announcementId/retry', requireAdmin, lifecycleCtrl.retryAnnouncement);
+router.post('/:id/promo-restart', requireStaff, lifecycleCtrl.restartPromo);
+router.post('/:id/announcements/:announcementId/retry', requireStaff, lifecycleCtrl.retryAnnouncement);
 
 module.exports = router;

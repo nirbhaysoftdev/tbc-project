@@ -91,6 +91,7 @@ router.put('/users/:id',        photoUpload.single('photo'), ctrl.updateUser);
 // notified separately from an ordinary record edit.
 router.put('/users/:id/email',          ctrl.changeEmail);
 router.post('/users/:id/reset-password', ctrl.resetPassword);
+router.post('/users',                   ctrl.createStaffUser);
 router.put('/users/:id/role',           ctrl.setRole);
 
 // Recoverable by default. The purge is the one that is not, and it demands the

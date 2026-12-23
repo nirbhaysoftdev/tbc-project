@@ -11,10 +11,10 @@
 const express = require('express');
 const router = express.Router();
 const rateLimit = require('express-rate-limit');
-const { authenticate, requireAdmin } = require('../middleware/auth');
+const { authenticate, requireStaff } = require('../middleware/auth');
 const ctrl = require('../controllers/trafficMonitorController');
 
-router.use('/monitoring', authenticate, requireAdmin);
+router.use('/monitoring', authenticate, requireStaff);
 router.use('/monitoring', (req, res, next) => {
   if (req.method === 'GET') return next();
   res.set('Allow', 'GET');

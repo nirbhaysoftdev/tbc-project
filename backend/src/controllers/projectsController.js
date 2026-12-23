@@ -11,7 +11,7 @@ const investmentRequestController = require('./investmentRequestController');
 const { sanitizeRichText, richTextToPlain } = require('../services/richText');
 const { normalizePeopleFields } = require('../services/projectPeople');
 const { stripPrivateContact, stripPrivateContactMany } = require('../services/contactPrivacy');
-const { isAdmin, LIVE_USER } = require('../utils/roles');
+const { canManageContent: isAdmin, LIVE_USER } = require('../utils/roles');
 const { badgeFor, launchSummary } = require('../services/projectLaunch');
 
 // ── Shared shaping ────────────────────────────

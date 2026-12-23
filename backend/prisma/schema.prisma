@@ -13,6 +13,9 @@ datasource db {
 
 enum Role {
   MEMBER
+  /// Works on portal content only (projects, companies, content, analytics,
+  /// community, events, news). Not an admin: no members, wallets or settings.
+  STAFF
   ADMIN
   SUPER_ADMIN
 }
@@ -1947,4 +1950,24 @@ model StockLedgerEntry {
 
   @@index([userId, createdAt])
   @@map("stock_ledger_entries")
+}
+
+/// One logo in the landing page's #partners grid, managed under Admin -> Content.
+/// `src` is a path served by the frontend (the original logos); `file` is the
+/// stored name of an upload in storage/partner-logos, streamed publicly by
+/// GET /api/partners/:id/image. Exactly one of the two is set.
+model PartnerLogo {
+  id        String   @id @default(uuid())
+  name      String?
+  src       String?
+  file      String?
+  mimeType  String?
+  category  String?
+  industry  String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([sortOrder])
+  @@map("partner_logos")
 }

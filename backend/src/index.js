@@ -18,6 +18,7 @@ const adminEventsRoutes = require('./routes/adminEvents');
 const adminAnalyticsRoutes = require('./routes/adminAnalytics');
 const adminMonitoringRoutes = require('./routes/adminMonitoring');
 const trackRoutes        = require('./routes/track');
+const partnersRoutes = require('./routes/partners');
 const aladinoSharesRoutes = require('./routes/aladinoShares');
 const stockRoutes       = require('./routes/stocks');
 const investmentRoutes  = require('./routes/investments');
@@ -118,6 +119,7 @@ app.use('/api/i18n',         i18nRoutes);
 // Public, by design: page beats from visitors who are not signed in. Mounted
 // before the auth limiter - it has its own.
 app.use('/api/track',        trackRoutes);
+app.use('/api/partners',     partnersRoutes);   // public logo list; staff manage
 app.use('/api/aladino-shares', aladinoSharesRoutes);   // standalone public page, own admin token
 app.use('/api/files',        filesRoutes);
 app.use('/api/dashboard',    dashboardRoutes);
@@ -129,13 +131,15 @@ app.use('/api/receipts', receiptRoutes);
 // event feed accepts an API key instead of a session, so mounted after
 // adminRoutes it would be answered with 401 "No token provided" before its own
 // gate was ever reached.
+// Analytics & Monitoring (/api/admin/monitoring/*) is open to STAFF, so it must
+// sit above the two routers below: each gates every path that enters it with
+// requireAdmin, and would answer a staff login with 403 first. Read-only,
+// enforced in the router.
+app.use('/api/admin',        adminMonitoringRoutes);
 app.use('/api/admin',        adminEventsRoutes);
 // The Overview's figures. Its own router for the same reason - and above
 // adminRoutes purely to keep the three /api/admin mounts together.
 app.use('/api/admin',        adminAnalyticsRoutes);
-// Analytics & Monitoring (/api/admin/monitoring/*). Above adminRoutes for the
-// same reason as the two mounts above it; read-only, enforced in the router.
-app.use('/api/admin',        adminMonitoringRoutes);
 app.use('/api/admin',        adminRoutes);
 app.use('/api/admin',        investmentRoutes);
 app.use('/api/admin',        emailBroadcastRoutes);

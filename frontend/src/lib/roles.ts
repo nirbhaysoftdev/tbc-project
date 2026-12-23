@@ -13,7 +13,7 @@
 // have to agree, or a super admin gets buttons that 403 — or worse, loses
 // buttons for things they are allowed to do.
 
-export type Role = 'MEMBER' | 'ADMIN' | 'SUPER_ADMIN';
+export type Role = 'MEMBER' | 'STAFF' | 'ADMIN' | 'SUPER_ADMIN';
 
 /** True for ADMIN and SUPER_ADMIN. The test to use for "may do admin things". */
 export const isAdminRole = (role?: string | null): boolean =>
@@ -30,3 +30,15 @@ export const isAdminRole = (role?: string | null): boolean =>
  */
 export const isSuperAdminRole = (role?: string | null): boolean =>
   role === 'SUPER_ADMIN';
+
+/** True only for STAFF: a content-only login that is not an admin. */
+export const isStaffRole = (role?: string | null): boolean => role === 'STAFF';
+
+/**
+ * True for STAFF, ADMIN and SUPER_ADMIN: whoever may work on projects,
+ * companies, content, analytics, community, events and news. Mirrors
+ * canManageContent() in backend/src/utils/roles.js. Not an admin test - a staff
+ * login must not reach members, wallets or settings.
+ */
+export const canManageContentRole = (role?: string | null): boolean =>
+  role === 'STAFF' || isAdminRole(role);

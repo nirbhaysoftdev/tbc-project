@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { eventsAPI, formatDate, formatNumber } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { isAdminRole, isSuperAdminRole } from '@/lib/roles';
+import { canManageContentRole, isSuperAdminRole } from '@/lib/roles';
 
 const TYPE_COLORS: Record<string, string> = {
   GALA:        'type-event',
@@ -136,7 +136,7 @@ export default function EventsPage() {
             {t('community:events.subtitle')}
           </p>
         </div>
-        {isAdminRole(user?.role) && (
+        {canManageContentRole(user?.role) && (
           <button className="comm-btn comm-btn-primary" onClick={() => setCreateOpen(true)}>
             {t('community:events.createCta')}
           </button>
@@ -167,7 +167,7 @@ export default function EventsPage() {
           <div className="comm-empty-text">
             {upcoming ? t('community:events.emptyUpcoming') : t('community:events.emptyPast')}
           </div>
-          {isAdminRole(user?.role) && (
+          {canManageContentRole(user?.role) && (
             <button className="comm-btn comm-btn-primary" onClick={() => setCreateOpen(true)}>
               {t('community:events.createFirst')}
             </button>

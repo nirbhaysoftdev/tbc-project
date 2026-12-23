@@ -47,7 +47,10 @@ const MEMBERSHIP_FIELDS = ['status', 'joinedAt', 'renewedAt', 'expiresAt'];
 
 const USER_STATUSES = ['ACTIVE', 'FROZEN', 'PENDING', 'REJECTED'];
 const KYC_STATUSES   = ['NOT_SUBMITTED', 'PENDING', 'APPROVED', 'REJECTED'];
-const ROLES          = ['MEMBER', 'ADMIN', 'SUPER_ADMIN'];
+const ROLES          = ['MEMBER', 'STAFF', 'ADMIN', 'SUPER_ADMIN'];
+// What a super admin may create from scratch. SUPER_ADMIN is only ever reached
+// by promoting an existing account, and MEMBER signs up or is added by an admin.
+const CREATABLE_ROLES = ['STAFF', 'ADMIN'];
 
 const truthy = (v) => v === true || v === 'true' || v === '1' || v === 1;
 
@@ -485,6 +488,58 @@ const setRole = async (req, res) => {
   }
 };
 
+// ─── Create an admin or staff login ───────────────────────────────────────────
+// A staff/admin account has no profile, wallet or KYC: it is a login and nothing
+// else. The password is shown once in the response and never stored or logged.
+const createStaffUser = async (req, res) => {
+  try {
+    const { name, email, role, password } = req.body || {};
+    if (!CREATABLE_ROLES.includes(role)) {
+      return res.status(400).json({ error: `role must be one of ${CREATABLE_ROLES.join(', ')}` });
+    }
+    const cleanName = String(name || '').trim();
+    const normEmail = String(email || '').toLowerCase().trim();
+    if (!cleanName) return res.status(400).json({ error: 'Name is required' });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normEmail)) {
+      return res.status(400).json({ error: 'A valid email is required' });
+    }
+    if (password !== undefined && password !== '' && String(password).length < 8) {
+      return res.status(400).json({ error: 'Password must be at least 8 characters' });
+    }
+    if (await prisma.user.findUnique({ where: { email: normEmail } })) {
+      return res.status(409).json({ error: 'That email already has an account. Change its role instead.' });
+    }
+
+    const issued = password ? null : `Tbc-${crypto.randomBytes(6).toString('hex')}`;
+    const user = await prisma.user.create({
+      data: {
+        name: cleanName, email: normEmail, role,
+        passwordHash:  await bcrypt.hash(password ? String(password) : issued, 12),
+        status:        'ACTIVE',
+        kycStatus:     'NOT_SUBMITTED',
+        emailVerified: true,
+        zohoEnabled:   false,
+      },
+      select: { id: true, name: true, email: true, role: true, status: true },
+    });
+
+    await recordChange({
+      actor: req.user, action: 'SA_CREATE_USER', targetId: user.id,
+      before: null, after: { role: user.role, email: user.email },
+    });
+    logActivity({
+      type: 'STAFF_ACCOUNT_CREATED', title: `${role === 'STAFF' ? 'Staff' : 'Admin'} account created: ${user.name}`,
+      description: user.email, actorId: req.user.id, actorName: req.user.name,
+      targetId: user.id, targetName: user.name, metadata: { role },
+    });
+
+    res.status(201).json({ user, ...(issued ? { password: issued } : {}) });
+  } catch (err) {
+    console.error('createStaffUser:', err);
+    res.status(500).json({ error: 'Server error' });
+  }
+};
+
 // ─── Delete, restore, purge ───────────────────────────────────────────────────
 
 const softDeleteUser = async (req, res) => {
@@ -719,7 +774,7 @@ const impersonationStatus = (req, res) => {
 
 module.exports = {
   listUsers, getUser, updateUser,
-  changeEmail, resetPassword, setRole,
+  changeEmail, resetPassword, setRole, createStaffUser,
   softDeleteUser, restoreUser, purgeUser,
   impersonate, impersonationStatus,
 };

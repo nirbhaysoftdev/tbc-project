@@ -12,7 +12,7 @@ import ProjectForm from '@/components/projects/ProjectForm';
 import { projectsAPI } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import '@/styles/projects.css';
-import { isAdminRole } from '@/lib/roles';
+import { canManageContentRole } from '@/lib/roles';
 
 function EditProjectInner() {
   const router = useRouter();
@@ -32,7 +32,7 @@ function EditProjectInner() {
       .finally(() => setLoading(false));
   }, [id]);
 
-  const blocked = user && !isAdminRole(user.role);
+  const blocked = user && !canManageContentRole(user.role);
 
   if (loading) {
     return (

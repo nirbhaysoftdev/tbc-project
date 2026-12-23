@@ -8,7 +8,7 @@ import { useAuth } from '@/lib/auth';
 import { authAPI } from '@/lib/api';
 import { useGoogleSignIn } from '@/lib/useGoogleSignIn';
 import LanguageSelector from '@/components/i18n/LanguageSelector';
-import { isAdminRole } from '@/lib/roles';
+import { isAdminRole, isStaffRole } from '@/lib/roles';
 
 export default function LoginPage() {
   const { t } = useTranslation(['auth', 'common']);
@@ -34,7 +34,7 @@ export default function LoginPage() {
   // signed-in session, or Back lands on it again.
   useEffect(() => {
     if (authLoading || !user) return;
-    router.replace(isAdminRole(user.role) ? '/admin' : routeAfterAuth(user));
+    router.replace(isAdminRole(user.role) ? '/admin' : isStaffRole(user.role) ? '/projects' : routeAfterAuth(user));
   }, [user, authLoading, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {

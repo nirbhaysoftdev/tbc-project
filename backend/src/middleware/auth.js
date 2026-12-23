@@ -1,6 +1,7 @@
 // src/middleware/auth.js
 const jwt = require('jsonwebtoken');
-const prisma = require('../utils/prismaClient'); // Prisma 7 - uses adapter-pg singleton
+const prisma = require('../utils/prismaClient');
+const { canManageContent } = require('../utils/roles'); // Prisma 7 - uses adapter-pg singleton
 
 // ── Verify JWT ────────────────────────────────
 const authenticate = async (req, res, next) => {
@@ -75,6 +76,21 @@ const requireAdmin = (req, res, next) => {
   next();
 };
 
+// ── Require STAFF, ADMIN or SUPER_ADMIN ───────
+// The gate for the content modules a STAFF login may work in: projects,
+// companies, content, analytics, community, events and business news. It is
+// wider than requireAdmin on purpose and must never be put on a route that
+// reads members' personal, wallet or document data.
+const requireStaff = (req, res, next) => {
+  if (req.impersonation) {
+    return res.status(403).json({ error: 'Not available while impersonating a member' });
+  }
+  if (!canManageContent(req.user?.role)) {
+    return res.status(403).json({ error: 'Staff access required' });
+  }
+  next();
+};
+
 // ── Require SUPER_ADMIN role ──────────────────
 // The gate on everything irreversible or money-moving-without-a-ledger-entry:
 // deletions, membership rejection, freezing, credential changes, wallet
@@ -103,4 +119,4 @@ const requireActive = (req, res, next) => {
   next();
 };
 
-module.exports = { authenticate, requireAdmin, requireSuperAdmin, requireActive };
+module.exports = { authenticate, requireAdmin, requireStaff, requireSuperAdmin, requireActive };

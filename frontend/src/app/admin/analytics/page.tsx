@@ -78,7 +78,7 @@ function AnalyticsContent() {
 
 export default function AnalyticsPage() {
   return (
-    <ProtectedLayout requireAdmin>
+    <ProtectedLayout requireStaff>
       <AnalyticsContent />
     </ProtectedLayout>
   );

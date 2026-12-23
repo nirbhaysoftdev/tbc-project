@@ -16,7 +16,7 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const prisma = require('../utils/prismaClient');
-const { authenticate, requireAdmin, requireActive } = require('../middleware/auth');
+const { authenticate, requireStaff, requireActive } = require('../middleware/auth');
 const fetcher = require('../services/newsFetcher');
 const markets = require('../services/marketFetcher');
 const { categoryOf, betterImage } = require('../services/newsCategory');
@@ -71,12 +71,12 @@ router.get(
 );
 
 // ── Admin ─────────────────────────────────────
-router.post('/refresh', authenticate, requireAdmin, async (_req, res) => {
+router.post('/refresh', authenticate, requireStaff, async (_req, res) => {
   const report = await fetcher.refresh();
   res.json({ report });
 });
 
-router.get('/status', authenticate, requireAdmin, (_req, res) => {
+router.get('/status', authenticate, requireStaff, (_req, res) => {
   res.json({ lastRun: fetcher.status(), sources: fetcher.FEEDS.map((f) => f.source) });
 });
 

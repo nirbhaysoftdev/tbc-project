@@ -5,7 +5,7 @@ const crypto  = require('crypto');
 const multer  = require('multer');
 const { MAX_ANY } = require('../services/uploadLimits');
 const router  = express.Router();
-const { authenticate, requireAdmin, requireSuperAdmin, requireActive } = require('../middleware/auth');
+const { authenticate, requireStaff, requireSuperAdmin, requireActive } = require('../middleware/auth');
 const ctrl = require('../controllers/companiesController');
 const mediaCtrl = require('../controllers/companyMediaController');
 
@@ -46,15 +46,15 @@ const mediaUpload = multer({
 });
 
 router.get('/:id/media',                         mediaCtrl.listMedia);
-router.post('/:id/media',      requireAdmin,     mediaUpload.array('files', 20), mediaCtrl.uploadMedia);
-router.delete('/:id/media/:docId', requireAdmin, mediaCtrl.deleteMedia);
+router.post('/:id/media',      requireStaff,     mediaUpload.array('files', 20), mediaCtrl.uploadMedia);
+router.delete('/:id/media/:docId', requireStaff, mediaCtrl.deleteMedia);
 
 // Above '/:id', or Express matches "facets" as a company id.
 router.get('/facets',                 ctrl.getFacets);
 router.get('/',                       ctrl.getCompanies);
 router.get('/:id',                    ctrl.getCompany);
-router.post('/',    requireAdmin,     ctrl.createCompany);
-router.put('/:id',  requireAdmin,     ctrl.updateCompany);
+router.post('/',    requireStaff,     ctrl.createCompany);
+router.put('/:id',  requireStaff,     ctrl.updateCompany);
 router.delete('/:id', requireSuperAdmin, ctrl.deleteCompany);
 
 module.exports = router;

@@ -33,7 +33,7 @@ import { useTranslation } from 'react-i18next';
 import { useAdminAlerts } from '@/lib/adminAlerts';
 import NotifBadge from './NotifBadge';
 import { messagesAPI } from '@/lib/api';
-import { isAdminRole, isSuperAdminRole } from '@/lib/roles';
+import { isAdminRole, isSuperAdminRole, isStaffRole } from '@/lib/roles';
 
 const API_URL = process.env.NODE_ENV === 'production'
   ? (process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || '')
@@ -74,6 +74,7 @@ export default function Sidebar() {
 
   const isAdmin = isAdminRole(user?.role);
   const isSuper = isSuperAdminRole(user?.role);
+  const isStaff = isStaffRole(user?.role);
 
   // The admin panel's current tab, for highlighting one of its children. Read
   // from the hash rather than useSearchParams, which would need a Suspense
@@ -118,7 +119,24 @@ export default function Sidebar() {
 
   useEffect(() => () => { Object.keys(timers.current).forEach(clearTimer); }, []);
 
-  const groups: Group[] = isAdmin
+  // A staff login gets exactly the modules it may use and nothing of the
+  // admin panel: no Overview, members, wallets or settings.
+  const staffGroups: Group[] = [
+    {
+      key: 'staffContent', label: null,
+      items: [
+        { key: 'projects',       href: '/projects',         icon: ProjectsIcon },
+        { key: 'companies',      href: '/companies',        icon: CompaniesIcon },
+        { key: 'content',        href: '/admin/content',    icon: ContentIcon },
+        { key: 'adminAnalytics', href: '/admin/analytics',  icon: AnalyticsIcon },
+        { key: 'community',      href: '/community',        icon: CommIcon },
+        { key: 'events',         href: '/community/events', icon: EventsIcon },
+        { key: 'news',           href: '/news',             icon: NewsIcon },
+      ],
+    },
+  ];
+
+  const groups: Group[] = isStaff ? staffGroups : isAdmin
     ? [
         {
           key: 'admin', label: t('nav:groups.administration', 'Administration'), collapsible: true,
@@ -131,6 +149,7 @@ export default function Sidebar() {
             { key: 'adminBroadcasts', href: '/admin/broadcasts', icon: MailIcon },
             { key: 'stocksAdmin',     href: '/admin/stocks',     icon: StocksIcon },
             { key: 'adminAnalytics',  href: '/admin/analytics',  icon: AnalyticsIcon },
+            { key: 'content',         href: '/admin/content',    icon: ContentIcon },
             { key: 'activityLogs',    href: '/admin/logs',       icon: LogsIcon },
             { key: 'superAdmin',      href: '/admin/super',      icon: SuperAdminIcon, superOnly: true, exact: true },
             { key: 'integrations',    href: '/admin/super/integrations', icon: IntegrationsIcon, superOnly: true, sub: true },
@@ -240,9 +259,9 @@ export default function Sidebar() {
         </Link>
         <div className="sidebar-identity">
           <p className="sidebar-username" title={user?.name}>{user?.name}</p>
-          {isAdmin && (
+          {(isAdmin || isStaff) && (
             <span className="sidebar-role">
-              {isSuper ? t('nav:role.superAdmin', 'Super admin') : t('nav:role.admin', 'Admin')}
+              {isSuper ? t('nav:role.superAdmin', 'Super admin') : isStaff ? t('nav:role.staff', 'Staff') : t('nav:role.admin', 'Admin')}
             </span>
           )}
         </div>
@@ -453,6 +472,15 @@ function AnalyticsIcon() {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
       <path d="M4 19V5M4 19h16" strokeLinecap="round"/>
       <path d="M8 15l3-4 3 2 5-6" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  );
+}
+function ContentIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <rect x="3" y="4" width="18" height="16" rx="2"/>
+      <circle cx="8.5" cy="9.5" r="1.5"/>
+      <path d="M21 16l-5-5-8 8" strokeLinecap="round" strokeLinejoin="round"/>
     </svg>
   );
 }
