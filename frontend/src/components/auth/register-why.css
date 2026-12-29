@@ -1,0 +1,111 @@
+/* "Why join" section on /register. Everything under .rw- so it cannot touch the form. */
+.rw-root { width: 100%; max-width: 1040px; margin: 0 auto 40px; color: #e8ecf8; }
+
+.rw-hero {
+  text-align: center; padding: 48px 28px; border-radius: 24px;
+  background:
+    radial-gradient(ellipse 80% 90% at 50% 0%, rgba(200,168,75,0.28), transparent 70%),
+    linear-gradient(180deg, rgba(20,26,52,0.95), rgba(11,16,34,0.95));
+  border: 1px solid var(--border-gold);
+  box-shadow: var(--shadow-glow), 0 24px 80px rgba(0,0,0,0.5);
+}
+.rw-badge {
+  display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 12px;
+  letter-spacing: .12em; text-transform: uppercase; font-weight: 700;
+  color: #12151f; background: var(--gold);
+}
+.rw-title {
+  font-family: var(--font-display); font-size: clamp(28px, 5vw, 44px); line-height: 1.15;
+  margin: 18px auto 14px; max-width: 760px; color: #fff;
+}
+.rw-lead { max-width: 680px; margin: 0 auto 22px; font-size: 17px; line-height: 1.6; color: #b9c2dd; }
+.rw-chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 26px; }
+.rw-chips span {
+  padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  color: var(--gold); background: var(--gold-dim); border: 1px solid var(--border-gold);
+}
+.rw-cta { padding: 14px 32px; font-size: 16px; }
+
+.rw-section {
+  font-family: var(--font-display); text-align: center; font-size: 26px;
+  margin: 44px 0 20px; color: #fff;
+}
+
+.rw-feature {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center;
+  padding: 28px; margin-bottom: 20px; border-radius: 20px;
+  background: rgba(11,16,34,0.85); border: 1px solid var(--border);
+}
+.rw-feature.is-flip .rw-copy { order: 2; }
+.rw-copy { position: relative; }
+.rw-num {
+  display: inline-flex; width: 30px; height: 30px; border-radius: 50%; align-items: center;
+  justify-content: center; font-weight: 700; color: #12151f; background: var(--gold); margin-right: 10px;
+}
+.rw-tag { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+.rw-copy h4 { font-family: var(--font-display); font-size: 22px; line-height: 1.3; margin: 12px 0 10px; color: #fff; }
+.rw-copy p { color: #b9c2dd; line-height: 1.65; margin: 0 0 14px; }
+.rw-copy ul, .rw-more { list-style: none; padding: 0; margin: 0; }
+.rw-copy li, .rw-more li { display: flex; gap: 10px; align-items: flex-start; padding: 4px 0; font-size: 14.5px; }
+.rw-tick { color: var(--gold); font-weight: 700; flex: none; }
+
+.rw-shot { margin: 0; }
+.rw-shot figcaption { margin-top: 8px; text-align: center; font-size: 11px; color: #7f89a8; }
+.rw-frame { border-radius: 14px; overflow: hidden; border: 1px solid var(--border-gold); background: #0a0f20; box-shadow: 0 16px 50px rgba(0,0,0,0.5); }
+.rw-frame-bar { display: flex; gap: 6px; padding: 10px 12px; background: #121935; }
+.rw-frame-bar i { width: 9px; height: 9px; border-radius: 50%; background: #3a4468; }
+.rw-frame-body { padding: 14px; }
+
+.rw-prev { display: grid; gap: 10px; font-size: 13px; }
+.rw-prev small { display: block; color: #8d97b5; font-size: 11px; }
+.rw-prev .up { color: #35c58f; stroke: #35c58f; }
+.rw-prev .down { color: #ef6a6a; stroke: #ef6a6a; }
+.rw-row { display: grid; grid-template-columns: 1fr 84px auto; gap: 12px; align-items: center; padding: 10px; border-radius: 10px; background: #111832; }
+.rw-row svg { width: 84px; height: 32px; }
+.rw-end { text-align: right; }
+.rw-pill { display: inline-block; margin-top: 3px; padding: 1px 8px; border-radius: 999px; font-size: 10px; background: rgba(53,197,143,.15); color: #35c58f; }
+.rw-pill.gold { background: var(--gold-dim); color: var(--gold); margin: 0; }
+.rw-buy { display: flex; justify-content: space-between; align-items: center; padding-top: 4px; color: #b9c2dd; }
+.rw-fake-btn { padding: 7px 14px; border-radius: 8px; font-weight: 700; color: #12151f; background: var(--gold); }
+
+.rw-deal { padding: 12px; border-radius: 10px; background: #111832; }
+.rw-deal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.rw-meter { height: 8px; border-radius: 99px; background: #1c2447; overflow: hidden; }
+.rw-meter span { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), #e3c76a); }
+.rw-deal-foot { display: flex; justify-content: space-between; margin-top: 8px; color: #8d97b5; font-size: 12px; }
+.rw-deal-foot b { color: #fff; }
+
+.rw-person { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 10px; background: #111832; }
+.rw-person > div { flex: 1; }
+.rw-avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #0a0f20; }
+.rw-live { font-size: 11px; color: #35c58f; }
+.rw-live::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #35c58f; margin-right: 6px; }
+
+.rw-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rw-kpis div { padding: 10px; border-radius: 10px; background: #111832; }
+.rw-kpis b { font-size: 16px; color: #fff; }
+.rw-kpis b.up { color: #35c58f; }
+.rw-chart { padding: 12px; border-radius: 10px; background: #111832; }
+.rw-bars { display: flex; align-items: flex-end; gap: 8px; height: 110px; margin-top: 10px; }
+.rw-bars span { flex: 1; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, var(--gold), rgba(200,168,75,0.3)); }
+
+.rw-more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.rw-more li { padding: 14px; border-radius: 12px; background: rgba(11,16,34,0.85); border: 1px solid var(--border); }
+
+.rw-closing {
+  display: flex; gap: 20px; align-items: center; justify-content: space-between;
+  margin-top: 28px; padding: 24px 28px; border-radius: 20px;
+  background: linear-gradient(135deg, rgba(200,168,75,0.22), rgba(200,168,75,0.06));
+  border: 1px solid var(--border-gold);
+}
+.rw-closing strong { font-family: var(--font-display); font-size: 20px; color: #fff; }
+.rw-closing p { margin: 6px 0 0; color: #b9c2dd; }
+.rw-closing .comm-btn { padding: 13px 26px; white-space: nowrap; }
+
+@media (max-width: 800px) {
+  .rw-feature { grid-template-columns: 1fr; padding: 20px; }
+  .rw-feature.is-flip .rw-copy { order: 0; }
+  .rw-more { grid-template-columns: 1fr; }
+  .rw-closing { flex-direction: column; align-items: stretch; text-align: center; }
+  .rw-hero { padding: 36px 18px; }
+}

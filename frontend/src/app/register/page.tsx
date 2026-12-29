@@ -11,6 +11,7 @@ import { COUNTRIES, DEFAULT_COUNTRY } from '@/lib/countries';
 import { useGoogleSignIn } from '@/lib/useGoogleSignIn';
 import { useAuth } from '@/lib/auth';
 import LanguageSelector from '@/components/i18n/LanguageSelector';
+import WhyJoin from '@/components/auth/WhyJoin';
 
 type MemberType = 'COMPANY' | 'PERSONAL';
 type Step = 'basics' | 'details' | 'otp' | 'done';
@@ -238,8 +239,13 @@ export default function RegisterPage() {
 
   // ── UI ────────────────────────────────────
   return (
-    <div className="comm-register-page">
-      <div className="comm-register-card comm-register-card-wide">
+    <div className="comm-register-page" style={{ flexDirection: 'column', justifyContent: 'flex-start' }}>
+      {step === 'basics' && (
+        <WhyJoin
+          onJoin={() => document.getElementById('register-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        />
+      )}
+      <div id="register-form" className="comm-register-card comm-register-card-wide" style={{ scrollMarginTop: 16 }}>
         {/* Registration is a public entry point, so it carries its own
             selector (§4). */}
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
